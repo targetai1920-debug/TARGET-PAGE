@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0a0d">
+  <meta name="description" content="Apply for Target Media Analytics Monitor so we can review whether your location is a suitable fit.">
+  <title>Apply for Monitor — Target Media Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* page-specific: apply.html */
+    .hero{padding:126px 0 34px}
+    h1{font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.03em;margin:18px 0 16px;max-width:780px}
+    .lead{color:var(--muted);font-size:16px;line-height:1.72;max-width:720px;margin:0}
+    .price-note{margin-top:18px;display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px}
+    .price-dot{width:6px;height:6px;border-radius:50%;background:var(--good);margin-top:7px;flex:0 0 auto}
+    .application-card{margin:30px 0 70px}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to application</a>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="glow-wrap" data-parallax="14"><i class="glow-a"></i></div>
+    <div class="glow-wrap" data-parallax="-20"><i class="glow-b"></i></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="nav" id="mainNav" aria-label="Primary navigation">
+      <a class="brand" href="index.html" aria-label="Target Media Analytics home">
+        <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416.44"><path d="M783.56 268.45l-2.3-5.73-8.03-4.59h-61.95l-25.24 5.73-29.83 17.21-51.62 48.18-33.27 26.39-42.45 24.09-24.09 8.03-40.15 5.74-29.83-1.15-42.45-8.03-24.09-9.18 17.21 11.48 21.8 10.32 41.3 11.47 19.5 2.3h30.97l28.68-4.59 29.83-10.33 37.86-21.79 28.68-22.95 39.01-36.71 27.53-19.5 22.95-9.18 16.06-3.44h42.44l10.33-6.89zM252.39 243.21l17.21 33.27 25.24 30.98 19.5 10.32h16.06l19.5-10.32 64.25-67.69 12.62-6.88 95.22-3.44 5.73-8.04v-30.97l5.74-5.74h120.46l4.59 5.74v32.12l8.03 8.03h328.11l11.47 8.03h178.97l11.47-6.88 2.29-16.06-14.91-12.62h-176.67l-11.48 6.88-310.9 1.15-8.03-8.03v-30.98l-9.17-8.03H518.55l-10.33 9.18v30.98l-6.88 6.88H279.92l-18.35 10.32-9.18 21.8zM536.9 123.9l-73.42-36.71-8.03-25.24-13.77-22.94-16.06-16.07-25.24-14.91-25.24-6.88L352.2 0l-21.8 3.44-25.24 10.33-28.68 24.09-12.62 18.35-10.32 33.27v47.04l-35.57 43.59-36.71 1.15-52.77 16.06-51.63 32.13-37.85 40.15-16.07 24.09-18.35 42.45L0 365.97l4.59 36.71 16.06 12.62 16.06-4.59 37.86-100.96 25.24-37.86 35.56-35.56 21.8-14.92 36.71-14.91 26.39-1.15 18.35 10.33-4.59-21.8 29.83-35.56h13.77l5.74-5.74v-49.33l8.03-11.47 18.35-3.44 16.06 4.59 92.93 53.92 26.38 10.32 18.36 1.15 24.09-5.74z" fill="currentColor"/></svg></span>
+        <span class="brand-name">Target Media Analytics</span>
+      </a>
+      <a class="btn btn-ghost nav-back" href="index.html">← Back to website</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <span class="kicker" data-reveal="up">Monitor application</span>
+      <h1 data-reveal="up" style="transition-delay:.06s">Apply for <span class="gradient-text">Monitor.</span></h1>
+      <p class="lead" data-reveal="up" style="transition-delay:.12s">Tell us about your business and location. We review every application before payment so we can confirm that the location is a sensible fit. If approved, you will receive a validation code and can continue to payment.</p>
+      <div class="price-note" data-reveal="up" style="transition-delay:.18s"><span class="price-dot" aria-hidden="true"></span><span><strong>€437 per location per quarter, excluding VAT.</strong> Standard installation and initial configuration are included.</span></div>
+    </section>
+
+    <form id="monitorApplication" class="application-card surface-edge" data-reveal="scale" autocomplete="on">
+      <section class="form-section">
+        <div class="form-section-head"><span>1</span><div><h2>About you</h2><p>Only the contact details we need to review the application and speak with you.</p></div></div>
+        <div class="form-grid">
+          <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" autocomplete="name" required placeholder="e.g. Alex de Vries"></div>
+          <div class="field"><label for="businessName">Business name</label><input id="businessName" name="businessName" autocomplete="organization" required placeholder="e.g. Northside Barbers"></div>
+          <div class="field"><label for="workEmail">Work email</label><input id="workEmail" name="workEmail" type="email" autocomplete="email" required placeholder="name@business.nl"></div>
+          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="+31 ..."></div>
+          <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod" required><option value="">Choose one</option><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>
+          <div class="field"><label for="businessType">Business type</label><input id="businessType" name="businessType" required placeholder="e.g. Barber shop"></div>
+          <div class="field"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" inputmode="url" placeholder="https://... or @business"></div>
+          <div class="field"><label for="locations">Number of locations</label><input id="locations" name="locations" type="number" min="1" inputmode="numeric" value="1" required></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section-head"><span>2</span><div><h2>Your location</h2><p>Enough information to judge whether Monitor can be installed and measured sensibly.</p></div></div>
+        <div class="form-grid">
+          <div class="field full"><label for="streetAddress">Installation address</label><input id="streetAddress" name="streetAddress" autocomplete="street-address" required placeholder="Street and number"></div>
+          <div class="field"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required placeholder="e.g. Rotterdam"></div>
+          <div class="field"><label for="postcode">Postcode</label><input id="postcode" name="postcode" autocomplete="postal-code" required placeholder="1234 AB"></div>
+          <div class="field"><label for="storefrontVisible">Storefront or entrance visible from the street?</label><select id="storefrontVisible" name="storefrontVisible" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+          <div class="field"><label for="footTraffic">Typical foot traffic</label><select id="footTraffic" name="footTraffic" required><option value="">Choose one</option><option>Low</option><option>Medium</option><option>High</option><option>Not sure</option></select></div>
+          <div class="field"><label for="measurePoint">Where would you like us to measure?</label><select id="measurePoint" name="measurePoint" required><option value="">Choose one</option><option>Storefront</option><option>Entrance</option><option>Inside facing the entrance</option><option>Not sure — advise me</option></select></div>
+          <div class="field"><label for="electricity">Power near the installation point?</label><select id="electricity" name="electricity" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+          <div class="field"><label for="internet">Internet / Wi-Fi available?</label><select id="internet" name="internet" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+          <div class="field full"><label for="installPermission">Permission to install a small camera/device at the location?</label><select id="installPermission" name="installPermission" required><option value="">Choose one</option><option>Yes</option><option>I need to confirm it</option><option>Not sure</option></select></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section-head"><span>3</span><div><h2>What do you want to understand?</h2><p>This helps us know whether Monitor is solving a real problem for you.</p></div></div>
+        <fieldset class="choice-fieldset">
+          <legend>Select everything that matters</legend>
+          <div class="choice-grid">
+            <label class="choice"><input type="checkbox" name="objectives" value="How many people pass"><span>How many people pass</span></label>
+            <label class="choice"><input type="checkbox" name="objectives" value="How many people look"><span>How many people look</span></label>
+            <label class="choice"><input type="checkbox" name="objectives" value="How many people stop"><span>How many people stop</span></label>
+            <label class="choice"><input type="checkbox" name="objectives" value="Best and weakest hours"><span>Best and weakest hours</span></label>
+            <label class="choice"><input type="checkbox" name="objectives" value="How traffic changes over time"><span>How traffic changes over time</span></label>
+            <label class="choice"><input type="checkbox" name="objectives" value="Other"><span>Other</span></label>
+          </div>
+        </fieldset>
+        <div class="field full textarea-field"><label for="problem">Is there a specific problem you want to investigate? <span class="optional">optional</span></label><textarea id="problem" name="problem" rows="4" maxlength="700" placeholder="A short explanation is enough."></textarea></div>
+      </section>
+
+      <section class="form-section">
+        <label class="ack"><input id="priceAck" name="priceAck" type="checkbox" required><span>I understand Monitor costs <strong>€437 per location per quarter, excluding VAT</strong> and standard installation and initial configuration are included.</span></label>
+        <label class="ack"><input id="privacyAck" name="privacyAck" type="checkbox" required><span>I have read the <a href="privacy-policy.html">Privacy Policy</a> and understand how my application details will be used.</span></label>
+        <div class="submission-note" id="submissionNote">Your application will be sent securely to Target Media Analytics for review. See our <a href="privacy-policy.html">Privacy Policy</a> for how we handle your application data.</div>
+        <button class="btn btn-primary submit-application" type="submit">Submit Monitor application</button>
+      </section>
+    </form>
+
+    <section class="application-success surface-edge" id="applicationSuccess" data-reveal="scale" hidden tabindex="-1">
+      <span class="success-mark">✓</span>
+      <h2>Thank you for applying.</h2>
+      <p>We have received your Monitor application. We will review the location and get in touch with you as soon as possible.</p>
+      <section id="intelligencePreview" aria-labelledby="intelligenceTitle" hidden style="margin-top:24px;padding:clamp(16px,4vw,28px);border:1px solid rgba(164,139,255,.28);border-radius:18px;background:linear-gradient(145deg,rgba(92,65,161,.23),rgba(22,18,35,.6))">
+        <h3 id="intelligenceTitle" style="margin:12px 0">Get more context for your storefront</h3>
+        <p id="intelligenceIntro" style="margin:0 auto 18px;text-align:center;text-wrap:balance">Get notified when Intelligence launches in your area.</p>
+        <dialog id="intelligenceReminder" aria-labelledby="reminderTitle" style="width:min(520px,calc(100% - 32px));max-height:85dvh;box-sizing:border-box;padding:clamp(20px,5vw,36px);border:1px solid #8570c2;border-radius:20px;background:#211933;color:#f5f2ff;box-shadow:0 20px 70px #080510">
+          <style>#intelligenceReminder::backdrop{background:rgba(9,6,16,.8)} #intelligenceReminder .hero-actions{justify-content:center;flex-wrap:wrap;margin-top:22px}</style>
+          <h3 id="reminderTitle">Intelligence launch alert</h3>
+          <p>Compare your storefront traffic with local trends. Don’t worry, no spam. Just one email when Intelligence launches in your area.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="reminderNotify">Yes, notify me by email</button>
+            <button type="button" class="btn" id="reminderDecline" autofocus>No thanks</button>
+          </div>
+        </dialog>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="previewNotify">Notify me by email</button>
+          <button type="button" class="btn" id="previewDecline">No thanks</button>
+        </div>
+      </section>
+      <p id="previewResult" role="status"></p>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></div></footer>
+
+  <script>
+    const q=(s,r=document)=>r.querySelector(s);
+    const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
+
+    const APPLICATION_ENDPOINT='https://target-media.onrender.com/api/applications';
+    const APPLICATION_REQUEST_ID=(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():'web-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+
+    const appForm=q('#monitorApplication');
+    const appSuccess=q('#applicationSuccess');
+    const submissionNote=q('#submissionNote');
+
+    appForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!appForm.reportValidity())return;
+
+      const objectives=qa('input[name="objectives"]:checked',appForm).map(x=>x.value);
+      const fd=new FormData(appForm);
+      const payload=Object.fromEntries(fd.entries());
+      payload.objectives=objectives;
+      payload.plan='Monitor';
+      payload.pricePerQuarter=437;
+      payload.installationFee=0;
+      payload.requestId=APPLICATION_REQUEST_ID;
+
+      const submitBtn=q('.submit-application',appForm);
+      submitBtn.disabled=true;
+      submitBtn.textContent='Submitting…';
+
+      try{
+        const response=await fetch(APPLICATION_ENDPOINT,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        });
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok||data.ok!==true)throw new Error(data.error||'submit');
+        appForm.hidden=true;
+        appSuccess.hidden=false;
+        appSuccess.focus();
+      }catch(err){
+        submissionNote.textContent='We could not submit the application. Please try again or contact us directly.';
+        submissionNote.classList.add('warning');
+      }finally{
+        submitBtn.disabled=false;
+        submitBtn.textContent='Submit Monitor application';
+      }
+    });
+  </script>
+
+  <script>
+    (() => {
+      const q = s => document.querySelector(s);
+      const appSuccess = q('#applicationSuccess');
+      if(new URLSearchParams(location.search).get('preview')==='intelligence'){
+        q('#monitorApplication').hidden=true;
+        appSuccess.hidden=false;
+      }
+      const invitation=q('#intelligencePreview');
+      const notify=q('#previewNotify');
+      const decline=q('#previewDecline');
+      const reminder=q('#intelligenceReminder');
+      invitation.hidden=false;
+      q('#previewResult').textContent='Preview only — no application or email signup is sent.';
+      const finish=accepted=>{
+        if(reminder.open)reminder.close();
+        invitation.hidden=true;
+        q('#previewResult').textContent=accepted
+          ? 'Preview: you chose to receive the launch alert. No email was registered.'
+          : 'Preview: your Monitor application would still be reviewed. No email was registered.';
+        appSuccess.focus();
+      };
+      notify.addEventListener('click',()=>finish(true));
+      decline.addEventListener('click',()=>reminder.showModal());
+      q('#reminderNotify').addEventListener('click',()=>finish(true));
+      q('#reminderDecline').addEventListener('click',()=>finish(false));
+      reminder.addEventListener('cancel',e=>{
+        e.preventDefault();
+        finish(false);
+      });
+    })();
+  </script>
+
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>

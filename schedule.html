@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0a0d">
+  <meta name="description" content="Schedule your Target Media Monitor installation after payment confirmation.">
+  <title>Schedule installation — Target Media</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* page-specific: schedule.html */
+    .hero{padding:126px 0 30px}
+    h1{font-size:clamp(36px,5.6vw,58px);line-height:1.03;letter-spacing:-.03em;margin:18px 0 16px;max-width:760px}
+    .lead{color:var(--muted);font-size:16px;max-width:720px;line-height:1.72}
+    .status-card{margin:26px 0 70px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);padding:30px;box-shadow:var(--shadow)}
+    .locked{display:grid;place-items:center;text-align:center;min-height:260px}
+    .lock-icon{width:52px;height:52px;border-radius:var(--radius-md);display:grid;place-items:center;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--muted);margin-bottom:16px}
+    .locked h2{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+    .locked p{margin:0;max-width:600px;color:var(--muted)}
+
+    .schedule-shell{display:grid;grid-template-columns:minmax(360px,.95fr) 1.05fr;gap:18px}
+    .calendar-panel,.time-panel{border:1px solid var(--line);border-radius:var(--radius-lg);background:rgba(255,255,255,.015);padding:20px}
+    .calendar-top{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin-bottom:16px}
+    .calendar-top strong{text-align:center;font-size:14px;font-weight:700}
+    .calendar-nav{width:40px;height:40px;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:rgba(255,255,255,.04)}
+    .calendar-nav:disabled{opacity:.3;cursor:not-allowed}
+    .weekday-row,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+    .weekday-row{margin-bottom:7px}
+    .weekday-row span{text-align:center;color:var(--sub);font-size:9px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+    .calendar-day,.calendar-blank{aspect-ratio:1;min-width:0}
+    .calendar-day{border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.03);font-weight:700;font-family:var(--mono);transition:border-color .15s var(--ease),background .15s var(--ease),transform .1s var(--ease)}
+    @media (hover:hover) and (pointer:fine){ .calendar-day:hover:not(:disabled){border-color:var(--accent-line);background:var(--accent-soft)} }
+    .calendar-day:active:not(:disabled){transform:scale(.94)}
+    .calendar-day.is-unavailable{opacity:.25;background:rgba(255,255,255,.01);cursor:not-allowed}
+    .calendar-day.is-selected{border-color:var(--accent-2);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-line) inset}
+    .calendar-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--sub);font-size:10px}
+    .calendar-legend span{display:flex;align-items:center;gap:6px}
+    .legend-dot{width:8px;height:8px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+    .legend-dot.available{background:rgba(255,255,255,.06)}
+    .legend-dot.unavailable{opacity:.35;background:#3a3a42}
+    .legend-dot.selected{background:var(--accent);border-color:var(--accent-2)}
+
+    .selected-date-label{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+    .time-panel>strong{display:block;font-size:18px;margin:5px 0 8px;letter-spacing:-.02em}
+    .time-help{font-size:12px;color:var(--muted);margin:0 0 16px}
+    .time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .time-slot{min-height:42px;border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.03);font-weight:700;font-family:var(--mono);transition:border-color .15s var(--ease),background .15s var(--ease),transform .1s var(--ease)}
+    @media (hover:hover) and (pointer:fine){ .time-slot:hover:not(:disabled){border-color:var(--accent-line);background:var(--accent-soft)} }
+    .time-slot:active:not(:disabled){transform:scale(.96)}
+    .time-slot.is-unavailable{opacity:.25;cursor:not-allowed}
+    .time-slot.is-selected{border-color:var(--accent-2);background:var(--accent-soft)}
+    .schedule-message{min-height:20px;color:var(--muted);font-size:11px;margin-top:13px}
+
+    .booking-actions{margin-top:18px}
+    .booking-actions .btn{width:100%}
+    .booking-note{margin-top:14px;color:var(--sub);font-size:12px;line-height:1.65}
+    .success{border-color:rgba(127,227,189,.28);background:rgba(127,227,189,.05);text-align:center}
+    .success h2{margin-top:0}
+
+    @media(max-width:800px){.schedule-shell{grid-template-columns:1fr}}
+    @media(max-width:560px){.time-grid{grid-template-columns:repeat(2,1fr)}.calendar-panel,.time-panel,.status-card{padding:18px}.hero{padding-top:98px}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to scheduling</a>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="glow-wrap" data-parallax="14"><i class="glow-a"></i></div>
+    <div class="glow-wrap" data-parallax="-20"><i class="glow-b"></i></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="nav" id="mainNav" aria-label="Primary navigation">
+      <a class="brand" href="index.html" aria-label="Target Media home">
+        <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416.44"><path d="M783.56 268.45l-2.3-5.73-8.03-4.59h-61.95l-25.24 5.73-29.83 17.21-51.62 48.18-33.27 26.39-42.45 24.09-24.09 8.03-40.15 5.74-29.83-1.15-42.45-8.03-24.09-9.18 17.21 11.48 21.8 10.32 41.3 11.47 19.5 2.3h30.97l28.68-4.59 29.83-10.33 37.86-21.79 28.68-22.95 39.01-36.71 27.53-19.5 22.95-9.18 16.06-3.44h42.44l10.33-6.89zM252.39 243.21l17.21 33.27 25.24 30.98 19.5 10.32h16.06l19.5-10.32 64.25-67.69 12.62-6.88 95.22-3.44 5.73-8.04v-30.97l5.74-5.74h120.46l4.59 5.74v32.12l8.03 8.03h328.11l11.47 8.03h178.97l11.47-6.88 2.29-16.06-14.91-12.62h-176.67l-11.48 6.88-310.9 1.15-8.03-8.03v-30.98l-9.17-8.03H518.55l-10.33 9.18v30.98l-6.88 6.88H279.92l-18.35 10.32-9.18 21.8zM536.9 123.9l-73.42-36.71-8.03-25.24-13.77-22.94-16.06-16.07-25.24-14.91-25.24-6.88L352.2 0l-21.8 3.44-25.24 10.33-28.68 24.09-12.62 18.35-10.32 33.27v47.04l-35.57 43.59-36.71 1.15-52.77 16.06-51.63 32.13-37.85 40.15-16.07 24.09-18.35 42.45L0 365.97l4.59 36.71 16.06 12.62 16.06-4.59 37.86-100.96 25.24-37.86 35.56-35.56 21.8-14.92 36.71-14.91 26.39-1.15 18.35 10.33-4.59-21.8 29.83-35.56h13.77l5.74-5.74v-49.33l8.03-11.47 18.35-3.44 16.06 4.59 92.93 53.92 26.38 10.32 18.36 1.15 24.09-5.74z" fill="currentColor"/></svg></span>
+        <span class="brand-name">Target Media</span>
+      </a>
+      <a class="btn btn-ghost nav-back" href="index.html">← Back to website</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="hero">
+      <span class="kicker" data-reveal="up">Post-payment scheduling</span>
+      <h1 data-reveal="up" style="transition-delay:.06s">Choose your <span class="gradient-text">installation time.</span></h1>
+      <p class="lead" data-reveal="up" style="transition-delay:.12s">Scheduling opens only after your Monitor payment is confirmed. Available hours are Monday–Sunday, 09:00–18:00.</p>
+    </section>
+
+    <section class="status-card locked surface-edge" data-reveal="scale" id="lockedState">
+      <div>
+        <div class="lock-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        </div>
+        <h2>Payment verification required</h2>
+        <p id="lockedMessage">This calendar will unlock automatically after the payment system is connected and your payment has been verified.</p>
+      </div>
+    </section>
+
+    <section class="status-card surface-edge" id="scheduleState" hidden>
+      <div class="schedule-shell">
+        <div class="calendar-panel">
+          <div class="calendar-top"><button class="calendar-nav" id="prevMonth" type="button" aria-label="Previous month">←</button><strong id="calendarMonth" aria-live="polite"></strong><button class="calendar-nav" id="nextMonth" type="button" aria-label="Next month">→</button></div>
+          <div class="weekday-row" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Choose installation date"></div>
+          <div class="calendar-legend"><span><i class="legend-dot available"></i>Available</span><span><i class="legend-dot unavailable"></i>Unavailable</span><span><i class="legend-dot selected"></i>Selected</span></div>
+        </div>
+        <div class="time-panel">
+          <div class="selected-date-label">Selected date</div>
+          <strong id="selectedDateText">Choose a date</strong>
+          <p class="time-help">Choose a 30-minute start slot between 09:00 and 18:00.</p>
+          <div class="time-grid" id="timeGrid" aria-label="Choose installation time"></div>
+          <div class="schedule-message" id="scheduleMessage" role="status" aria-live="polite"></div>
+          <div class="booking-actions"><button class="btn btn-primary" id="confirmBooking" type="button">Confirm installation time</button></div>
+          <div class="booking-note">Your chosen slot will only be reserved after the booking request is confirmed by our connected calendar system.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="status-card success surface-edge" id="successState" hidden tabindex="-1">
+      <h2>Installation time requested.</h2>
+      <p>Thank you. We have received your preferred installation date and time and will confirm it with you as soon as possible.</p>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></div></footer>
+
+  <script>
+    const q=(s,r=document)=>r.querySelector(s);
+    const PAYMENT_VERIFY_ENDPOINT='';
+    const AVAILABILITY_ENDPOINT='';
+    const BOOKING_ENDPOINT='';
+
+    const schedulingConfig={openHour:9,closeHour:18,slotMinutes:30,blockedDates:[],blockedSlots:{}};
+    const pad=n=>String(n).padStart(2,'0');
+    const isoDate=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+
+    let viewDate=new Date();viewDate.setDate(1);viewDate.setHours(0,0,0,0);
+    let selectedDate='',selectedTime='',paymentReference='';
+
+    function slotsForDate(dateStr){
+      const slots=[];
+      for(let minutes=schedulingConfig.openHour*60;minutes<schedulingConfig.closeHour*60;minutes+=schedulingConfig.slotMinutes){
+        const h=Math.floor(minutes/60),m=minutes%60;
+        slots.push(pad(h)+':'+pad(m));
+      }
+      const blocked=new Set(schedulingConfig.blockedSlots[dateStr]||[]);
+      const now=new Date(),isToday=dateStr===isoDate(now);
+      return slots.map(time=>{
+        let disabled=blocked.has(time);
+        if(isToday){
+          const parts=time.split(':').map(Number);
+          const t=new Date(now);t.setHours(parts[0],parts[1],0,0);
+          if(t<=now)disabled=true;
+        }
+        return {time,disabled};
+      });
+    }
+
+    function dateFullyBlocked(dateStr){
+      if(schedulingConfig.blockedDates.includes(dateStr))return true;
+      const slots=slotsForDate(dateStr);
+      return slots.length>0&&slots.every(s=>s.disabled);
+    }
+
+    function renderCalendar(){
+      const grid=q('#calendarGrid');
+      grid.innerHTML='';
+      q('#calendarMonth').textContent=viewDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+      const year=viewDate.getFullYear(),month=viewDate.getMonth();
+      const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+
+      for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.className='calendar-blank';grid.appendChild(blank);}
+
+      for(let day=1;day<=days;day++){
+        const d=new Date(year,month,day);d.setHours(0,0,0,0);
+        const dateStr=isoDate(d),past=d<todayStart(),blocked=!past&&dateFullyBlocked(dateStr);
+        const b=document.createElement('button');
+        b.type='button';b.className='calendar-day';b.textContent=String(day);
+        b.setAttribute('role','gridcell');
+        b.setAttribute('aria-label',d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+        if(past||blocked){b.disabled=true;b.classList.add('is-unavailable');}
+        if(selectedDate===dateStr)b.classList.add('is-selected');
+        b.addEventListener('click',()=>selectDate(dateStr));
+        grid.appendChild(b);
+      }
+
+      const now=new Date();
+      q('#prevMonth').disabled=year===now.getFullYear()&&month===now.getMonth();
+    }
+
+    function selectDate(dateStr){
+      selectedDate=dateStr;selectedTime='';
+      const d=new Date(dateStr+'T12:00:00');
+      q('#selectedDateText').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      renderCalendar();renderTimes();
+    }
+
+    function renderTimes(){
+      const grid=q('#timeGrid'),msg=q('#scheduleMessage');grid.innerHTML='';
+      if(!selectedDate){msg.textContent='Choose an available date first.';return;}
+      const slots=slotsForDate(selectedDate);
+      slots.forEach(({time,disabled})=>{
+        const b=document.createElement('button');
+        b.type='button';b.className='time-slot';b.textContent=time;b.disabled=disabled;
+        if(disabled)b.classList.add('is-unavailable');
+        if(selectedTime===time)b.classList.add('is-selected');
+        b.addEventListener('click',()=>{selectedTime=time;renderTimes();});
+        grid.appendChild(b);
+      });
+      msg.textContent=slots.some(s=>!s.disabled)?'Choose your preferred installation time.':'No installation times are available on this date.';
+    }
+
+    async function loadAvailability(){
+      if(!AVAILABILITY_ENDPOINT){renderCalendar();renderTimes();return;}
+      const response=await fetch(AVAILABILITY_ENDPOINT,{method:'GET',cache:'no-store'});
+      if(!response.ok)throw new Error('availability');
+      const data=await response.json();
+      schedulingConfig.blockedDates=Array.isArray(data.blockedDates)?data.blockedDates:[];
+      schedulingConfig.blockedSlots=data.blockedSlots&&typeof data.blockedSlots==='object'?data.blockedSlots:{};
+      renderCalendar();renderTimes();
+    }
+
+    async function verifyPayment(){
+      const params=new URLSearchParams(location.search);
+      const sessionId=params.get('session_id')||params.get('payment_reference')||'';
+
+      if(!PAYMENT_VERIFY_ENDPOINT||!sessionId){
+        q('#lockedMessage').textContent='This calendar will unlock automatically after the payment system is connected and your payment has been verified.';
+        return;
+      }
+
+      try{
+        const response=await fetch(PAYMENT_VERIFY_ENDPOINT+'?session_id='+encodeURIComponent(sessionId),{cache:'no-store'});
+        if(!response.ok)throw new Error('verify');
+        const data=await response.json();
+        if(data.paid===true){
+          paymentReference=data.paymentReference||sessionId;
+          q('#lockedState').hidden=true;
+          q('#scheduleState').hidden=false;
+          await loadAvailability();
+        }else{
+          q('#lockedMessage').textContent='We could not confirm a completed payment for this link.';
+        }
+      }catch(e){
+        q('#lockedMessage').textContent='Payment verification is temporarily unavailable. Please try again shortly.';
+      }
+    }
+
+    q('#prevMonth').addEventListener('click',()=>{
+      const now=new Date(),candidate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1),current=new Date(now.getFullYear(),now.getMonth(),1);
+      if(candidate>=current){viewDate=candidate;renderCalendar();}
+    });
+
+    q('#nextMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar();});
+
+    q('#confirmBooking').addEventListener('click',async()=>{
+      if(!selectedDate||!selectedTime){q('#scheduleMessage').textContent='Please choose both a date and a time.';return;}
+      if(!BOOKING_ENDPOINT){q('#scheduleMessage').textContent='Booking is not active yet because the Google Calendar connection is the next setup step.';return;}
+
+      q('#confirmBooking').disabled=true;
+      q('#confirmBooking').textContent='Confirming…';
+
+      try{
+        const response=await fetch(BOOKING_ENDPOINT,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({paymentReference,appointmentDate:selectedDate,appointmentTime:selectedTime})
+        });
+        if(!response.ok)throw new Error('booking');
+        q('#scheduleState').hidden=true;
+        q('#successState').hidden=false;
+        q('#successState').focus();
+      }catch(e){
+        q('#scheduleMessage').textContent='We could not reserve that time. Please try again.';
+      }finally{
+        q('#confirmBooking').disabled=false;
+        q('#confirmBooking').textContent='Confirm installation time';
+      }
+    });
+
+    verifyPayment();
+  </script>
+
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="motion.js"></script>
+</body>
+</html>

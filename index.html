@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a0a0d" />
+  <meta name="description" content="Target Media Analytics provides aggregated storefront traffic and attention analytics for business operators, with transparent quarterly pricing and close human support." />
+  <title>Target Media Analytics — Physical storefront analytics</title>
+  <link rel="stylesheet" href="home-styles.css?v=2" />
+  <link rel="stylesheet" href="hardware-explode.css?v=1" />
+  <style>
+    /* ---------- page-specific styles: index.html only ---------- */
+
+    /* hero */
+    .hero{min-height:100vh;padding:150px 0 72px;display:flex;align-items:center}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);gap:60px;align-items:center}
+    .hero h1{font-size:clamp(46px,6.2vw,84px);line-height:.98;letter-spacing:-.04em;margin:20px 0 24px;max-width:780px}
+    .hero-copy p{font-size:clamp(16px,1.6vw,19px);line-height:1.72;color:var(--muted);max-width:680px;margin:0 0 30px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .micro-proof{margin-top:26px;display:flex;gap:10px;align-items:flex-start;color:var(--sub);font-size:13px;max-width:620px}
+    .proof-dot{width:6px;height:6px;border-radius:50%;background:var(--good);margin-top:7px;flex:0 0 auto}
+
+    /* instrument panel (hero visual) */
+    .instrument{position:relative;border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:18px;background:var(--surface);box-shadow:var(--shadow)}
+    .instrument-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 14px;gap:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+    .instrument-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700}
+    .instrument-title i{width:6px;height:6px;border-radius:50%;background:var(--good)}
+    .diagram-frame{border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.015);padding:10px 6px 4px}
+    .diagram-frame svg{width:100%;height:auto;display:block}
+    .diagram-caption{margin-top:8px;color:var(--sub);font-size:10.5px;font-family:var(--mono);text-align:center}
+    .readout-row{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border-top:1px solid var(--line)}
+    .readout{padding:14px 14px 2px;border-right:1px solid var(--line)}
+    .readout:last-child{border-right:0}
+    .readout small{display:block;color:var(--sub);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+    .readout strong{display:block;font-family:var(--mono);font-size:clamp(19px,2.1vw,25px);margin-top:7px;letter-spacing:-.01em}
+    .readout .delta{font-family:var(--mono);font-size:10.5px;color:var(--good);margin-left:5px}
+    .trend-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+    .trend-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+    .trend-head b{font-size:12.5px;font-weight:700}
+    .trend-head span{font-size:10.5px;color:var(--sub);font-family:var(--mono)}
+    .trend-chart{height:100px;margin-top:10px}
+    .trend-chart svg{width:100%;height:100%}
+    .compare-row{display:grid;grid-template-columns:1fr 1fr;margin-top:4px;border-top:1px solid var(--line)}
+    .compare{padding:14px 14px 16px;border-right:1px solid var(--line)}
+    .compare:last-child{border-right:0}
+    .compare small{color:var(--sub);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-family:var(--mono)}
+    .compare b{display:block;font-family:var(--mono);font-size:16px;margin-top:6px;font-weight:600}
+
+    /* section heading (no eyebrow, no gradient — plain strong heading, used through most sections) */
+    .plain-title{font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.025em;margin:0 0 16px;max-width:760px}
+
+    /* shared by the sticky story steps below (.story-step reuses these) */
+    .process-index{width:38px;height:38px;border-radius:50%;background:var(--bg);border:1px solid var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent-2);font-family:var(--mono);position:relative;z-index:1;margin-bottom:18px}
+    .story-step h3{font-size:20px;letter-spacing:-.02em;margin:0 0 9px}
+    .story-step p{color:var(--muted);font-size:14px;line-height:1.7;margin:0}
+    .process-tag{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+    .compliance-note{margin-top:28px;font-size:12.5px;color:#c9c9d2;line-height:1.7;border-left:2px solid var(--accent-line);padding-left:14px;max-width:900px}
+
+    /* split (Intelligence roadmap) */
+    .split{display:grid;grid-template-columns:.95fr 1.05fr;gap:60px;align-items:center;margin-top:30px}
+    .intel-list{display:grid;gap:12px;margin-top:26px}
+    .intel-item{border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:34px 1fr;gap:13px}
+    .intel-icon{font-family:var(--mono);font-size:12px;color:var(--sub)}
+    .intel-item b{font-size:14px}
+    .intel-item p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+    .network-card{border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px;background:var(--surface);min-height:420px;position:relative;overflow:hidden}
+    .network-head{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .network-head b{font-size:13px}
+    .network-head span{color:var(--sub);font-size:11px}
+    .network{position:relative;height:300px;margin-top:18px}
+    .node{position:absolute;width:52px;height:52px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface-2);display:grid;place-items:center;font-size:9.5px;color:#d0d0d8;font-weight:700;font-family:var(--mono)}
+    .node.main{width:74px;height:74px;border-radius:18px;background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2);left:50%;top:48%;transform:translate(-50%,-50%)}
+    .n1{left:6%;top:10%}.n2{right:6%;top:8%}.n3{left:9%;bottom:10%}.n4{right:10%;bottom:8%}.n5{right:0;top:48%}.n6{left:0;top:49%}
+    .network svg{position:absolute;inset:0;width:100%;height:100%}
+    .net-line{stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:5 8}
+
+    /* metrics / funnel */
+    .metrics-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:48px}
+    .metric-card,.statbox{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+    .metric-card{padding:26px;min-height:420px}
+    .metric-card h3{font-size:20px;margin:0;letter-spacing:-.02em}
+    .card-muted{font-size:12.5px;color:var(--sub);margin-top:8px;font-family:var(--mono)}
+    .funnel-chart{position:relative;height:280px;margin-top:26px;padding:14px 8px 0 44px;border-radius:var(--radius-sm);background:linear-gradient(to top,rgba(255,255,255,.05) 1px,transparent 1px);background-size:100% 25%}
+    .funnel-chart:before{content:"100%\A 75%\A 50%\A 25%\A 0%";white-space:pre;position:absolute;left:0;top:2px;height:252px;display:flex;font-size:9.5px;font-family:var(--mono);line-height:61px;color:var(--sub)}
+    .bars{height:224px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end}
+    .bar-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+    .bar-shell{height:100%;display:flex;align-items:flex-end;border-radius:8px 8px 3px 3px;overflow:hidden;background:rgba(255,255,255,.02);border:1px solid var(--line)}
+    .bar-fill{width:100%;min-height:8px;border-radius:7px 7px 2px 2px;background:var(--accent);opacity:.85}
+    .bar-col b{font-size:11px;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bar-col small{font-size:10px;color:var(--sub);font-family:var(--mono)}
+    .stack{display:grid;gap:16px}
+    .statbox{padding:24px;min-height:132px}
+    .statbox small{color:var(--sub);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+    .statbox strong{display:block;font-family:var(--mono);font-size:clamp(24px,2.6vw,32px);letter-spacing:-.01em;margin-top:9px}
+    .statbox p{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0}
+    .simulation-note{margin-top:18px;padding:13px 15px;border:1px solid rgba(232,183,104,.28);border-radius:var(--radius-sm);background:rgba(232,183,104,.05);color:#e7d6b0;font-size:11.5px;line-height:1.6}
+
+    /* trust / approach */
+    .trust-wrap{margin-top:48px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+    .trust-top{padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:32px;border-bottom:1px solid var(--line)}
+    .trust-top h3{font-size:22px;letter-spacing:-.02em;margin:0}
+    .trust-top p{color:var(--muted);font-size:13.5px;margin:0}
+    .trust-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+    .trust-card{padding:26px;border-right:1px solid var(--line)}
+    .trust-card:last-child{border-right:0}
+    .trust-card h4{font-size:15.5px;margin:12px 0 7px}
+    .trust-card p{font-size:13px;color:var(--muted);margin:0;line-height:1.65}
+    .trust-icon{width:34px;height:34px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);display:grid;place-items:center;color:var(--accent-2);background:var(--accent-soft);font-family:var(--mono);font-size:13px}
+    .friend-line{display:grid;grid-template-columns:.65fr 1.35fr;gap:28px;padding:22px 26px;border-top:1px solid var(--line);background:rgba(255,255,255,.015)}
+    .friend-line b{font-size:14px}
+    .friend-line span{color:var(--muted);font-size:13px}
+
+    /* pricing */
+    .pricing-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
+    .pricing-note{max-width:420px;color:var(--muted);font-size:13px;line-height:1.7}
+    .monitor-panel{margin-top:44px;border:1px solid var(--accent-line);border-radius:var(--radius-lg);background:linear-gradient(160deg,var(--accent-soft),transparent 55%),var(--surface);padding:34px;display:grid;grid-template-columns:.95fr 1.05fr;gap:44px}
+    .monitor-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+    .plan-name{font-size:24px;font-weight:800;letter-spacing:-.02em}
+    .plan-period{font-size:14px;font-weight:600;color:var(--muted)}
+    .plan-sub{color:var(--muted);font-size:13px;margin-top:10px;max-width:400px;line-height:1.6}
+    .price{font-family:var(--mono);font-size:46px;font-weight:600;letter-spacing:-.02em;margin:26px 0 2px;white-space:nowrap}
+    .price sup{font-size:17px;vertical-align:top;margin-right:2px;font-weight:600}
+    .price span{font-size:12px;color:var(--sub);font-weight:500;letter-spacing:0;font-family:var(--sans)}
+    /* term + total, deliberately sized and placed right under the price — not a microscopic footnote */
+    .price-terms{font-size:13.5px;color:#d9d6ff;margin:0 0 12px;line-height:1.55;max-width:360px}
+    .price-terms strong{color:#fff;font-weight:700}
+    .setup{color:var(--sub);font-size:11.5px;margin-bottom:18px}
+    .plan-tagline{font-size:13px;color:#f0eeff;line-height:1.55;padding:14px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--accent-soft);margin-bottom:22px}
+    .monitor-panel .btn{width:100%;margin-top:4px}
+    .features{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .features li{font-size:12.5px;color:#dcdce4;display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
+    .check{width:16px;height:16px;border-radius:50%;background:rgba(127,227,189,.08);border:1px solid rgba(127,227,189,.28);display:grid;place-items:center;color:var(--good);font-size:9px;font-style:normal;margin-top:1px}
+    .roadmap-strip{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .roadmap-item{border:1px solid var(--line);border-radius:var(--radius-md);padding:20px;background:rgba(255,255,255,.015)}
+    .roadmap-item .status-pill{margin-bottom:14px}
+    .roadmap-item .plan-name{font-size:16px}
+    .roadmap-item .plan-sub{font-size:12.5px;margin-top:8px}
+
+    /* approved / validation */
+    .approved-card{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;border:1px solid var(--line);border-radius:var(--radius-lg);padding:36px;background:var(--surface);align-items:center}
+    .approved-copy h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin:18px 0 16px}
+    .approved-copy p{color:var(--muted);max-width:640px;line-height:1.7}
+    .process-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;font-size:11px;font-weight:700;color:var(--muted);font-family:var(--mono)}
+    .process-row span{padding:7px 11px;border:1px solid var(--line);border-radius:var(--radius-pill);background:rgba(255,255,255,.03)}
+    .process-row i{font-style:normal;color:var(--accent-2)}
+    .approval-box{border:1px solid var(--accent-line);border-radius:var(--radius-lg);padding:22px;background:linear-gradient(160deg,var(--accent-soft),transparent 60%),rgba(5,5,9,.5)}
+    .approval-box>label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:8px}
+    .approval-input-row{display:grid;grid-template-columns:1fr auto;gap:9px}
+    .approval-input-row input{min-width:0;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:#fff;padding:12px 13px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+    .approval-status{min-height:22px;margin-top:13px;color:var(--muted);font-size:12px;line-height:1.55}
+    .payment-unlock{width:100%;margin-top:8px}
+
+    /* privacy + faq */
+    .privacy-banner{border:1px solid var(--line);border-radius:var(--radius-lg);padding:34px;background:var(--surface);display:grid;grid-template-columns:1fr .9fr;gap:46px;align-items:center}
+    .privacy-points{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .privacy-point{border:1px solid var(--line);border-radius:var(--radius-md);padding:16px;background:rgba(255,255,255,.015)}
+    .privacy-point b{display:block;font-size:12px}
+    .privacy-point span{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.55}
+    .faq{margin-top:44px;border-top:1px solid var(--line)}
+    .faq-item{border-bottom:1px solid var(--line)}
+    .faq-q{width:100%;border:0;background:none;text-align:left;padding:22px 2px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-weight:700;color:var(--text)}
+    .faq-plus{width:28px;height:28px;border-radius:8px;border:1px solid var(--line-strong);display:grid;place-items:center;flex:0 0 auto;transition:transform .2s var(--ease)}
+    .faq-item.open .faq-plus{transform:rotate(45deg)}
+    /* max-height:none!important neutralizes the JS's inline max-height (kept
+       untouched for zero script risk) so grid-template-rows is the only thing
+       actually animating the reveal — an instant inline max-height jump would
+       otherwise clip the close transition before it can animate */
+    .faq-a{display:grid;grid-template-rows:0fr;max-height:none!important;transition:grid-template-rows .3s var(--ease)}
+    .faq-item.open .faq-a{grid-template-rows:1fr}
+    /* the padded <p> can never render shorter than its own padding, so the
+       actual grid item must be this unpadded wrapper — overflow:hidden here
+       is what lets the grid row genuinely collapse to 0 */
+    .faq-a-inner{overflow:hidden;min-height:0}
+    .faq-a p{color:var(--muted);font-size:13px;line-height:1.75;margin:0;padding:0 46px 22px 2px;max-width:840px}
+
+    /* final */
+    .final-card{position:relative;border:1px solid var(--accent-line);border-radius:var(--radius-lg);min-height:320px;display:grid;place-items:center;text-align:center;padding:48px 26px;overflow:hidden;background:linear-gradient(160deg,var(--accent-soft),transparent 60%),var(--surface)}
+    .final-card h2{font-size:clamp(32px,4.4vw,54px);line-height:1.04;letter-spacing:-.03em;max-width:800px;margin:0 auto 16px}
+    .final-card p{color:var(--muted);max-width:620px;margin:0 auto 26px;font-size:15px;line-height:1.7}
+    .final-card .hero-actions{justify-content:center}
+
+    .footer-grid{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:26px;border-top:1px solid var(--line);padding-top:22px}
+    .contact-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,68px);padding:clamp(20px,5vw,56px);margin-bottom:34px;border:1px solid rgba(164,139,255,.25);border-radius:var(--radius-lg);background:radial-gradient(ellipse at 2% 0%,rgba(109,76,216,.27),transparent 65%),linear-gradient(135deg,#191526,#101017)}
+    .contact-card h2{margin:14px 0 12px;font-size:clamp(30px,4.2vw,55px);line-height:1.04;letter-spacing:-.045em}
+    .contact-card p{max-width:38ch;color:var(--sub);margin:0 0 24px}
+    .contact-details{display:grid;gap:8px;font-style:normal;min-width:0}
+    .contact-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045);color:inherit;text-decoration:none;overflow-wrap:anywhere}
+    a.contact-detail:hover{border-color:var(--accent-2);background:rgba(155,128,255,.1)}
+    .contact-detail small{display:block;color:#b9aaf0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+    .contact-detail b{display:block;font-size:14px;line-height:1.45}
+    .contact-card .whatsapp-link{min-height:46px;gap:10px}
+    .contact-card .whatsapp-link svg{width:20px;height:20px;flex-shrink:0}
+    #contact{scroll-margin-top:96px}
+    @media(max-width:720px){.contact-card{grid-template-columns:minmax(0,1fr)}}
+    .footer-brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:700}
+    .footer-links{justify-content:center}
+    .legal-status{font-size:10px;color:var(--sub);text-align:right;max-width:250px;font-family:var(--mono)}
+
+    /* monitor-only monitor card is now full-width; disabled-plan styling kept for roadmap items */
+    .disabled-plan{opacity:.85}
+
+    @media(max-width:980px){
+      .hero-grid,.split{grid-template-columns:1fr;gap:40px}
+      .metrics-grid{grid-template-columns:1fr}
+      .monitor-panel{grid-template-columns:1fr}
+      .roadmap-strip{grid-template-columns:1fr}
+      .approved-card{grid-template-columns:1fr}
+      .privacy-banner{grid-template-columns:1fr}
+      .pricing-head{display:block}
+      .pricing-note{margin-top:16px}
+      .footer-grid{grid-template-columns:1fr;text-align:left}
+      .footer-links{justify-content:flex-start}
+      .legal-status{text-align:left;max-width:none}
+    }
+    @media(max-width:680px){
+      .hero{padding-top:104px;min-height:auto}
+      .hero-actions{display:grid;grid-template-columns:1fr;width:100%}
+      .hero-actions .btn{width:100%}
+      .readout-row{grid-template-columns:1fr 1fr}
+      .readout:nth-child(2){border-right:0}
+      .readout:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+      .compare-row{grid-template-columns:1fr}
+      .compare{border-right:0;border-bottom:1px solid var(--line)}
+      .compare:last-child{border-bottom:0}
+      .trust-top,.friend-line{grid-template-columns:1fr}
+      .trust-card{border-right:0;border-bottom:1px solid var(--line)}
+      .trust-card:last-child{border-bottom:0}
+      .trust-grid{grid-template-columns:1fr}
+      .features{grid-template-columns:1fr}
+      .privacy-points{grid-template-columns:1fr}
+      .funnel-chart{padding-left:38px}
+      .price{font-size:38px}
+      .approval-input-row{grid-template-columns:1fr}
+      .monitor-panel{padding:24px}
+    }
+  
+
+    /* ================================================================
+       SIGNATURE EXPERIENCE V2 — 80% visual / 20% sobriety
+       ================================================================ */
+    .hero{position:relative;overflow:clip}
+    .hero::before{content:"";position:absolute;inset:4% -8% auto 38%;height:72%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(124,108,240,.17),rgba(124,108,240,.04) 42%,transparent 72%);filter:blur(10px)}
+    .hero-grid{grid-template-columns:minmax(0,.90fr) minmax(520px,1.10fr);gap:28px}
+    .hero-copy{position:relative;z-index:6}
+    .hero h1{font-size:clamp(48px,5.8vw,82px);max-width:720px}
+
+    .hero-stage{position:relative;min-height:640px;display:grid;align-items:center;isolation:isolate;perspective:1200px;transform-style:preserve-3d}
+    .hero-stage::before{content:"";position:absolute;inset:9% -4% 7% 2%;border-radius:42% 58% 48% 52%/48% 40% 60% 52%;background:radial-gradient(circle at 52% 48%,rgba(169,156,255,.16),rgba(93,75,217,.065) 42%,transparent 68%);filter:blur(22px);z-index:-2}
+    .hero-stage::after{content:"";position:absolute;inset:8% -8% 5% -3%;border-radius:50%;border:1px solid rgba(169,156,255,.11);transform:rotate(-8deg) translateZ(-80px);box-shadow:0 0 120px rgba(93,75,217,.14) inset;z-index:-1}
+    .hero-field-canvas{position:absolute;inset:-5% -7% -3% -4%;width:111%;height:108%;z-index:0;opacity:.88;pointer-events:none}
+    .hero-rings{position:absolute;inset:8% 2% 3% 7%;z-index:0;pointer-events:none;transform:rotate(-7deg) translateZ(-120px)}
+    .hero-rings span{position:absolute;left:50%;top:50%;border:1px solid rgba(169,156,255,.10);border-radius:50%;transform:translate(-50%,-50%)}
+    .hero-rings span:nth-child(1){width:88%;aspect-ratio:1.4}
+    .hero-rings span:nth-child(2){width:66%;aspect-ratio:1.35;border-color:rgba(169,156,255,.16)}
+    .hero-rings span:nth-child(3){width:44%;aspect-ratio:1.28;border-color:rgba(169,156,255,.22)}
+    .hero-beam{position:absolute;left:6%;right:0;top:49%;height:1px;background:linear-gradient(90deg,transparent,rgba(169,156,255,.65),transparent);z-index:1;box-shadow:0 0 24px rgba(169,156,255,.45);transform:rotate(-5deg)}
+    .hero-beam::after{content:"";position:absolute;left:43%;top:-3px;width:7px;height:7px;border-radius:50%;background:#c5bdff;box-shadow:0 0 18px rgba(169,156,255,.95)}
+    .hero-stage .instrument{z-index:3;width:min(92%,610px);justify-self:center;margin-top:8px;background:linear-gradient(145deg,rgba(24,24,31,.80),rgba(13,13,18,.70));backdrop-filter:blur(22px) saturate(130%);border-color:rgba(169,156,255,.22);box-shadow:0 38px 100px rgba(0,0,0,.52),0 0 0 1px rgba(255,255,255,.035) inset,0 0 80px rgba(93,75,217,.11);transform:rotateY(-4deg) rotateX(1.5deg)}
+    .hero-stage .instrument::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,transparent 12%,rgba(169,156,255,.16) 35%,transparent 52%);mix-blend-mode:screen;opacity:.7}
+    .hero-float{position:absolute;z-index:5;min-width:142px;padding:11px 13px;border:1px solid rgba(169,156,255,.2);border-radius:12px;background:rgba(13,13,18,.76);backdrop-filter:blur(16px);box-shadow:0 18px 52px rgba(0,0,0,.36);font-family:var(--mono);pointer-events:none}
+    .hero-float small{display:block;color:var(--sub);font-size:8.5px;letter-spacing:.08em;margin-bottom:5px}
+    .hero-float b{font-size:13px;color:#eceaff;font-weight:600}
+    .hero-float span{font-size:10px;color:#d6d2ff;display:flex;align-items:center;gap:6px}
+    .hero-float i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 10px rgba(127,227,189,.65)}
+    .hero-float--a{right:-1%;top:15%}
+    .hero-float--b{left:-2%;bottom:17%}
+    .hero-float--c{right:2%;bottom:8%}
+    .hero-stage-foot{position:absolute;left:7%;right:3%;bottom:1%;z-index:4;display:flex;align-items:center;gap:10px;color:var(--sub);font:8.5px var(--mono);letter-spacing:.08em}
+    .hero-stage-line{height:1px;flex:1;background:linear-gradient(90deg,rgba(169,156,255,.32),rgba(255,255,255,.08),transparent)}
+
+    /* Story scene behaves like a three-state instrument, not a static card. */
+    .story-visual{overflow:hidden;min-height:520px;display:grid;place-items:center;background:radial-gradient(circle at 52% 42%,rgba(124,108,240,.10),transparent 48%),linear-gradient(180deg,rgba(20,20,27,.92),rgba(13,13,17,.88));transform-style:preserve-3d}
+    .story-visual::after{content:"";position:absolute;inset:10%;border:1px solid rgba(169,156,255,.08);border-radius:50%;transform:rotate(-11deg);pointer-events:none}
+    .story-visual svg{width:92%;filter:drop-shadow(0 0 20px rgba(124,108,240,.08));transition:transform .9s var(--ease),filter .9s var(--ease)}
+    .story-layer{transform-box:fill-box;transform-origin:center;transition:opacity .6s var(--ease),transform .8s var(--ease),filter .8s var(--ease)}
+    .story-visual[data-active="1"] svg{transform:perspective(700px) rotateX(1deg) rotateY(-2deg) scale(1.02)}
+    .story-visual[data-active="2"] svg{transform:perspective(700px) rotateX(-2deg) rotateY(2deg) scale(1.075)}
+    .story-visual[data-active="3"] svg{transform:perspective(700px) rotateX(1deg) rotateY(-1deg) scale(.98)}
+    .story-visual[data-active="1"] .story-layer--understand,.story-visual[data-active="1"] .story-layer--act{transform:translateY(12px) scale(.94);filter:blur(2px)}
+    .story-visual[data-active="2"] .story-layer--measure{transform:translateX(-6px) scale(.98)}
+    .story-visual[data-active="2"] .story-layer--act{transform:translateY(-10px) scale(.94);filter:blur(2px)}
+    .story-visual[data-active="3"] .story-layer--measure,.story-visual[data-active="3"] .story-layer--understand{transform:translateY(5px) scale(.96)}
+    .story-step{padding:28px;border-left:1px solid var(--line);border-radius:0 18px 18px 0;background:linear-gradient(90deg,rgba(124,108,240,0),transparent);transition:opacity .45s var(--ease),border-color .45s var(--ease),background .45s var(--ease),transform .45s var(--ease)}
+    .story-step.is-active{border-color:var(--accent-line);background:linear-gradient(90deg,rgba(124,108,240,.08),transparent 72%);transform:translateX(8px)}
+    .story-scene-label{position:absolute;left:20px;top:18px;z-index:5;display:flex;align-items:center;gap:9px;font:8.5px var(--mono);letter-spacing:.1em;color:var(--sub)}
+    .story-scene-label b{font-size:9px;color:var(--accent-2);font-weight:600}
+    .story-progress{position:absolute;right:18px;top:50%;z-index:5;transform:translateY(-50%);display:grid;gap:9px}
+    .story-progress i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:0 0 0 0 rgba(169,156,255,0);transition:background .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--ease)}
+    .story-visual[data-active="1"] .story-progress i:nth-child(1),.story-visual[data-active="2"] .story-progress i:nth-child(2),.story-visual[data-active="3"] .story-progress i:nth-child(3){background:var(--accent-2);box-shadow:0 0 12px rgba(169,156,255,.65);transform:scale(1.4)}
+    .story-visual[data-active="2"] .story-scene-label b::after{content:""}
+
+    /* measurement reticle appears only inside the two interactive visual fields */
+    .measurement-reticle{position:absolute;z-index:12;width:52px;height:52px;border:1px solid rgba(169,156,255,.28);border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.78);transition:opacity .2s var(--ease),transform .25s var(--ease);mix-blend-mode:screen}
+    .measurement-reticle::before,.measurement-reticle::after{content:"";position:absolute;left:50%;top:50%;background:rgba(169,156,255,.42);transform:translate(-50%,-50%)}
+    .measurement-reticle::before{width:74px;height:1px}.measurement-reticle::after{width:1px;height:74px}
+    .measurement-reticle span{position:absolute;left:60px;top:50%;transform:translateY(-50%);white-space:nowrap;font:8px var(--mono);letter-spacing:.08em;color:rgba(210,204,255,.72)}
+    .reticle-on .measurement-reticle{opacity:.85;transform:translate(-50%,-50%) scale(1)}
+
+    /* Signal lab: movement physically compresses into a single metric. */
+    .signal-lab{position:relative;min-height:460px;margin-top:48px;border:1px solid rgba(169,156,255,.17);border-radius:28px;overflow:hidden;background:radial-gradient(circle at 72% 50%,rgba(124,108,240,.12),transparent 30%),linear-gradient(135deg,rgba(18,18,24,.95),rgba(10,10,14,.92));box-shadow:0 40px 110px rgba(0,0,0,.35)}
+    .signal-lab-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+    .signal-lab-grid{position:absolute;inset:0;z-index:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(90deg,#000 0%,#000 72%,transparent 100%)}
+    .signal-lab-copy{position:absolute;z-index:3;max-width:250px;padding:18px;border-radius:14px;background:rgba(10,10,14,.64);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08)}
+    .signal-lab-copy--raw{left:28px;top:28px}
+    .signal-lab-copy--insight{right:28px;top:50%;transform:translateY(-50%);width:280px;border-color:rgba(169,156,255,.26);background:linear-gradient(145deg,rgba(27,23,49,.82),rgba(11,11,16,.78));box-shadow:0 20px 80px rgba(93,75,217,.16)}
+    .signal-lab-copy b{display:block;margin-top:10px;font:600 16px var(--mono);color:#eceaff}
+    .signal-lab-copy small{display:block;margin-top:6px;color:var(--sub);font-size:10.5px;line-height:1.5}
+    .signal-compressor{position:absolute;z-index:2;left:49%;top:50%;width:160px;transform:translate(-50%,-50%) rotate(-90deg);display:flex;align-items:center;gap:8px;color:var(--sub);font:8.5px var(--mono);letter-spacing:.08em}
+    .signal-compressor span{height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(169,156,255,.45))}
+    .signal-compressor span:last-child{transform:rotate(180deg)}
+    .signal-lab-status{position:absolute;z-index:3;left:28px;right:28px;bottom:18px;display:flex;justify-content:space-between;color:rgba(169,156,255,.55);font:8px var(--mono);letter-spacing:.12em}
+    .signal-lab .insight-stat{margin-top:18px}
+    .signal-lab .insight-stat strong{font-size:clamp(44px,5vw,66px)}
+    .signal-lab .insight-bar{height:8px}
+
+    @media(max-width:980px){
+      .hero-grid{grid-template-columns:1fr;gap:24px}.hero-stage{min-height:600px;max-width:760px;width:100%;margin:auto}.hero-copy{max-width:760px}.hero h1{max-width:760px}
+    }
+    @media(max-width:680px){
+      .hero-stage{min-height:500px;margin-top:6px}.hero-stage .instrument{width:100%;transform:none}.hero-float{display:none}.hero-field-canvas{inset:-3%;width:106%;height:105%;opacity:.72}.hero-rings{inset:8% -6% 8% 0}.hero-stage-foot{left:2%;right:2%;font-size:7px}
+      .story-visual{min-height:360px}.story-step{padding:20px 18px}.story-step.is-active{transform:none}
+      .signal-lab{min-height:560px}.signal-lab-copy--raw{left:18px;top:18px}.signal-lab-copy--insight{left:18px;right:18px;top:auto;bottom:54px;transform:none;width:auto;max-width:none}.signal-compressor{left:50%;top:46%;width:110px}.signal-lab-status{left:18px;right:18px;bottom:18px}
+    }
+
+    /* ================================================================
+       Card glass + the hero card's brief scroll response. Formerly lived
+       in hardware-concept.css (now retired with the 3D hardware field);
+       moved here because these selectors style ordinary page cards, not
+       the hardware layer. Frosted, not milky: a dark neutral tint keeps
+       white/violet text readable while ambient light passes through.
+       ================================================================ */
+    .hero-stage .instrument{--hw-response:0}
+    .hero-stage .instrument::before{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,204,216,.48);border-radius:inherit;box-shadow:0 0 32px rgba(239,164,211,.27),inset 0 0 30px rgba(193,145,239,.08);opacity:var(--hw-response);pointer-events:none}
+    .hero-stage .instrument,
+    .story-step,
+    .metric-card,.statbox,.network-card,.trust-wrap,.monitor-panel,
+    .approved-card,.privacy-banner,.final-card{
+      -webkit-backdrop-filter:blur(12px) saturate(115%);
+      backdrop-filter:blur(12px) saturate(115%);
+      border-color:rgba(200,190,255,.16);
+      box-shadow:0 16px 38px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.085);
+    }
+    .hero-stage .instrument{background:linear-gradient(145deg,rgba(30,27,43,.67),rgba(12,12,19,.57));border-color:rgba(169,156,255,.23)}
+    .story-step{border:1px solid rgba(200,190,255,.12);border-left-color:rgba(169,156,255,.24);border-radius:18px;background:linear-gradient(135deg,rgba(37,33,55,.60),rgba(14,14,21,.52))}
+    .story-step.is-active{border-color:rgba(169,156,255,.34);background:linear-gradient(135deg,rgba(57,48,86,.61),rgba(17,16,26,.60));transform:translateX(4px)}
+    .metric-card,.statbox,.network-card,.trust-wrap,.approved-card,.privacy-banner,.final-card{background:linear-gradient(145deg,rgba(35,32,49,.62),rgba(16,16,23,.58))}
+    .monitor-panel{background:linear-gradient(145deg,rgba(69,53,112,.31),rgba(23,21,34,.69) 55%,rgba(15,15,22,.64))}
+    .story-visual{-webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%);border-color:rgba(200,190,255,.16);background:linear-gradient(145deg,rgba(30,27,43,.62),rgba(12,12,19,.56));box-shadow:0 16px 38px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.07)}
+
+    @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+      .hero-stage .instrument,.story-step,.metric-card,.statbox,.network-card,.trust-wrap,.monitor-panel,.approved-card,.privacy-banner,.final-card,.story-visual{background-color:#20202a}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .story-step,.story-step.is-active{transition:none;transform:none}
+    }
+
+    /* ---------- a 4th, warm rose/amber atmosphere blob, page-scoped (index.html
+       only — home-styles.css is shared with apply.html/schedule.html, and this
+       warmth was specific to the home hardware field's approved palette, not a
+       change to the shared brand atmosphere). Same transform-only drift pattern
+       as glow-a/b/c: compositor-only, no per-frame paint, one extra cheap layer. */
+    .atmosphere .glow-d{width:50vw;height:50vw;max-width:760px;max-height:760px;left:50%;top:38%;transform:translate(-50%,-50%);background:radial-gradient(circle at 37% 44%,rgba(244,155,197,.20),transparent 42%),radial-gradient(circle at 64% 59%,rgba(255,193,143,.13),transparent 38%);animation:driftD 40s ease-in-out infinite}
+    @keyframes driftD{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-52%,-42%) scale(1.06)}}
+    @media(max-width:680px){.atmosphere .glow-d{width:70vw;height:70vw}}
+
+    /* ---------- decoupled ambient sparkle (kept from the retired hardware
+       field's general glow, per redesign brief: static CSS only, no JS,
+       no scroll timeline — the exact cost category being removed) ---------- */
+    .ambient-sparks{position:fixed;left:50%;top:44%;width:min(74vw,860px);height:min(56vw,630px);transform:translate(-50%,-50%);z-index:-1;opacity:.4;pointer-events:none;overflow:hidden}
+    .ambient-spark{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#ffeef8;box-shadow:0 0 5px 1px rgba(236,187,224,.65),0 0 15px 3px rgba(165,119,202,.2);animation:ambient-twinkle var(--duration) ease-in-out infinite;animation-delay:var(--delay)}
+    .ambient-spark:nth-child(3n){background:#ffe2ba;box-shadow:0 0 6px 1px rgba(255,202,145,.66),0 0 16px 3px rgba(237,151,115,.2)}
+    .ambient-spark--flare::before,.ambient-spark--flare::after{content:"";position:absolute;left:50%;top:50%;background:linear-gradient(90deg,transparent,rgba(255,224,236,.82),transparent);transform:translate(-50%,-50%);pointer-events:none}
+    .ambient-spark--flare::before{width:36px;height:1px}
+    .ambient-spark--flare::after{width:1px;height:36px;background:linear-gradient(180deg,transparent,rgba(255,224,236,.76),transparent)}
+    @keyframes ambient-twinkle{0%,100%{opacity:.06;transform:translate(-50%,-50%) translateY(3px) scale(.58)}42%{opacity:.72;transform:translate(-50%,-50%) translateY(-4px) scale(1.18)}65%{opacity:.25;transform:translate(-50%,-50%) translateY(-1px) scale(.8)}}
+    @media(max-width:680px){.ambient-sparks{width:90vw;height:74vw}.ambient-spark:nth-child(n+9){display:none}}
+    @media(prefers-reduced-motion:reduce){.ambient-sparks{display:none}}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="glow-wrap" data-parallax="18"><i class="glow-a"></i></div>
+    <div class="glow-wrap" data-parallax="-26"><i class="glow-b"></i></div>
+    <div class="glow-wrap" data-parallax="34"><i class="glow-c"></i></div>
+    <div class="glow-wrap" data-parallax="-12"><i class="glow-d"></i></div>
+  </div>
+  <div class="hx-stage" id="hxStage" aria-hidden="true"></div>
+  <div class="ambient-sparks" aria-hidden="true">
+    <i class="ambient-spark" style="--x:17%;--y:34%;--size:2px;--duration:3.8s;--delay:0s"></i>
+    <i class="ambient-spark" style="--x:29%;--y:69%;--size:2px;--duration:5.1s;--delay:-.63s"></i>
+    <i class="ambient-spark ambient-spark--flare" style="--x:38%;--y:16%;--size:3px;--duration:4.6s;--delay:-1.26s"></i>
+    <i class="ambient-spark" style="--x:54%;--y:10%;--size:2px;--duration:5.4s;--delay:-1.89s"></i>
+    <i class="ambient-spark" style="--x:71%;--y:23%;--size:2px;--duration:4.2s;--delay:-2.52s"></i>
+    <i class="ambient-spark ambient-spark--flare" style="--x:83%;--y:41%;--size:3px;--duration:5.7s;--delay:-3.15s"></i>
+    <i class="ambient-spark" style="--x:87%;--y:64%;--size:2px;--duration:4.8s;--delay:-3.78s"></i>
+    <i class="ambient-spark" style="--x:68%;--y:79%;--size:2px;--duration:5.2s;--delay:-4.41s"></i>
+    <i class="ambient-spark ambient-spark--flare" style="--x:50%;--y:88%;--size:2px;--duration:4.5s;--delay:-5.04s"></i>
+    <i class="ambient-spark" style="--x:30%;--y:57%;--size:2px;--duration:6.1s;--delay:-5.67s"></i>
+    <i class="ambient-spark" style="--x:14%;--y:58%;--size:2px;--duration:4.9s;--delay:-6.3s"></i>
+    <i class="ambient-spark" style="--x:77%;--y:13%;--size:2px;--duration:5.6s;--delay:-6.93s"></i>
+  </div>
+  <div class="signal-rail" id="signalRail" aria-hidden="true"><span class="signal-rail-track"></span><span class="signal-rail-progress"></span><span class="signal-rail-dot"></span><span class="signal-rail-label">01</span></div>
+
+  <header class="nav-wrap">
+    <nav class="nav" id="mainNav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Target Media Analytics home">
+        <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416.44"><path d="M783.56 268.45l-2.3-5.73-8.03-4.59h-61.95l-25.24 5.73-29.83 17.21-51.62 48.18-33.27 26.39-42.45 24.09-24.09 8.03-40.15 5.74-29.83-1.15-42.45-8.03-24.09-9.18 17.21 11.48 21.8 10.32 41.3 11.47 19.5 2.3h30.97l28.68-4.59 29.83-10.33 37.86-21.79 28.68-22.95 39.01-36.71 27.53-19.5 22.95-9.18 16.06-3.44h42.44l10.33-6.89zM252.39 243.21l17.21 33.27 25.24 30.98 19.5 10.32h16.06l19.5-10.32 64.25-67.69 12.62-6.88 95.22-3.44 5.73-8.04v-30.97l5.74-5.74h120.46l4.59 5.74v32.12l8.03 8.03h328.11l11.47 8.03h178.97l11.47-6.88 2.29-16.06-14.91-12.62h-176.67l-11.48 6.88-310.9 1.15-8.03-8.03v-30.98l-9.17-8.03H518.55l-10.33 9.18v30.98l-6.88 6.88H279.92l-18.35 10.32-9.18 21.8zM536.9 123.9l-73.42-36.71-8.03-25.24-13.77-22.94-16.06-16.07-25.24-14.91-25.24-6.88L352.2 0l-21.8 3.44-25.24 10.33-28.68 24.09-12.62 18.35-10.32 33.27v47.04l-35.57 43.59-36.71 1.15-52.77 16.06-51.63 32.13-37.85 40.15-16.07 24.09-18.35 42.45L0 365.97l4.59 36.71 16.06 12.62 16.06-4.59 37.86-100.96 25.24-37.86 35.56-35.56 21.8-14.92 36.71-14.91 26.39-1.15 18.35 10.33-4.59-21.8 29.83-35.56h13.77l5.74-5.74v-49.33l8.03-11.47 18.35-3.44 16.06 4.59 92.93 53.92 26.38 10.32 18.36 1.15 24.09-5.74z" fill="currentColor"/></svg></span>
+        <span class="brand-name">Target Media Analytics</span>
+      </a>
+      <div class="nav-links" id="navLinks"><a href="#product">Product</a><a href="#pricing">Monitor</a><a href="apply.html">Apply</a><a href="#approved">Approved?</a><a href="#faq">FAQ</a><a href="dashboard.html">Your dashboard</a></div>
+      <div class="nav-actions"><a class="btn btn-ghost" href="#approved" aria-label="Enter your validation code"><span class="desktop-label">Enter validation code</span><span class="mobile-label">Enter code</span></a><a class="btn btn-primary" href="apply.html"><span class="desktop-label">Apply for Monitor</span><span class="mobile-label">Apply</span></a><button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false"><span aria-hidden="true"></span></button></div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top"><div class="container hero-grid">
+      <div class="hero-copy"><span class="kicker" data-reveal="up"><i class="proof-dot" aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:var(--accent-2);display:inline-block"></i> Storefront intelligence</span><h1 data-reveal="up" style="transition-delay:.06s">See how many people <span class="gradient-text wipe-text" id="heroWipe">pass, look and stop.</span></h1><p data-reveal="up" style="transition-delay:.12s">Target Media Analytics measures storefront foot traffic, attention and stopping, and turns it into a simple dashboard, trend reports and a quarterly summary — with close human support.</p><div class="hero-actions" data-reveal="up" style="transition-delay:.18s"><a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor</a><a class="btn" href="#product">How it works</a></div><div class="micro-proof" data-reveal="up" style="transition-delay:.22s"><span class="proof-dot" aria-hidden="true"></span><span><strong>How to start:</strong> apply for a location review, get approved, then pay to schedule installation. <strong>Transparency note:</strong> all interface numbers shown on this page are illustrative sample data, not customer results or performance guarantees.</span></div></div>
+
+      <div class="hero-stage" id="heroStage" data-reveal="scale">
+        <canvas class="hero-field-canvas" id="heroFieldCanvas" aria-hidden="true"></canvas>
+        <div class="hero-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="hero-float hero-float--a" data-hero-float aria-hidden="true"><small>ATTENTION SIGNAL</small><b>31.8%</b><i></i></div>
+        <div class="hero-float hero-float--b" data-hero-float aria-hidden="true"><small>STRONGEST WINDOW</small><b>17:00–19:00</b></div>
+        <div class="hero-float hero-float--c" data-hero-float aria-hidden="true"><small>FLOW STATUS</small><span><i></i> Aggregating</span></div>
+        <div class="hero-beam" aria-hidden="true"></div>
+        <div class="instrument surface-edge" data-tilt>
+        <div class="instrument-top"><div class="instrument-title"><i aria-hidden="true"></i>Storefront overview</div><span class="status-pill status-pill--sample">Sample data</span></div>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 520 232" role="img" aria-label="Illustrative measurement diagram: a storefront facade with an entrance zone, an attention zone fanning onto the sidewalk, and sample pedestrian flow lines. Two of five sample paths curve into the entrance zone; this represents aggregated, illustrative flow patterns, not identification or tracking of individuals.">
+            <!-- attention zone (field of measurement, fans from window to sidewalk) -->
+            <polygon points="32,105 92,105 250,200 10,200" fill="var(--accent)" opacity=".05" />
+            <polygon points="32,105 92,105 250,200 10,200" fill="none" stroke="var(--accent-line)" stroke-width="1" stroke-dasharray="3 6" />
+
+            <!-- storefront facade -->
+            <rect x="20" y="70" width="140" height="130" fill="rgba(255,255,255,.025)" stroke="var(--line-strong)" stroke-width="1.2" />
+            <rect x="32" y="105" width="60" height="85" fill="rgba(255,255,255,.03)" stroke="var(--line-strong)" stroke-width="1" />
+            <path d="M112 200 L112 105 L150 105 L150 200" fill="none" stroke="var(--line-strong)" stroke-width="1.2" />
+
+            <!-- entrance zone -->
+            <rect x="100" y="180" width="65" height="20" fill="var(--accent-soft)" stroke="var(--accent-2)" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- pedestrian flow: muted pass-by paths -->
+            <path d="M500 188 C 380 184, 220 190, 20 186" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.3" stroke-dasharray="2 5" />
+            <path d="M500 203 C 380 206, 220 200, 15 202" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.3" stroke-dasharray="2 5" />
+            <path d="M500 212 C 380 214, 260 210, 40 214" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.3" stroke-dasharray="2 5" />
+
+            <!-- pedestrian flow: sample "stopped" paths curving into the entrance zone -->
+            <path data-draw class="flow-stop-path" d="M500 195 C 360 198, 260 196, 150 190 C 140 188, 133 186, 130 182" fill="none" stroke="var(--accent-2)" stroke-width="1.6" />
+            <circle cx="130" cy="182" r="2.6" fill="var(--accent-2)" />
+            <path data-draw class="flow-stop-path" d="M470 207 C 340 209, 240 202, 148 192 C 142 189, 136 187, 132 184" fill="none" stroke="var(--accent-2)" stroke-width="1.6" opacity=".7" />
+            <circle cx="132" cy="184" r="2.2" fill="var(--accent-2)" opacity=".7" />
+
+            <!-- ground / measurement baseline with tick marks -->
+            <line x1="10" y1="216" x2="510" y2="216" stroke="var(--line)" stroke-width="1" />
+            <g stroke="var(--line-strong)" stroke-width="1">
+              <line x1="10" y1="212" x2="10" y2="220" /><line x1="110" y1="212" x2="110" y2="220" /><line x1="210" y1="212" x2="210" y2="220" />
+              <line x1="310" y1="212" x2="310" y2="220" /><line x1="410" y1="212" x2="410" y2="220" /><line x1="510" y1="212" x2="510" y2="220" />
+            </g>
+            <g fill="var(--sub)" font-size="9" font-family="ui-monospace,Menlo,Consolas,monospace">
+              <text x="10" y="230">0m</text><text x="104" y="230">2m</text><text x="204" y="230">4m</text>
+              <text x="304" y="230">6m</text><text x="404" y="230">8m</text><text x="494" y="230">10m</text>
+            </g>
+          </svg>
+        </div>
+        <div class="diagram-caption">Illustrative flow geometry — aggregated sample paths, not individual tracking</div>
+
+        <div class="readout-row">
+          <div class="readout"><small>Passers-by</small><strong class="mono"><span class="count-num" data-count-to="2184" data-count-format="int">2,184</span></strong></div>
+          <div class="readout"><small>Look rate</small><strong class="mono"><span class="count-num" data-count-to="31.8" data-count-format="pct1">31.8%</span><span class="delta">+3.1pp</span></strong></div>
+          <div class="readout"><small>Stop rate</small><strong class="mono"><span class="count-num" data-count-to="8.6" data-count-format="pct1">8.6%</span><span class="delta">+1.2pp</span></strong></div>
+        </div>
+
+        <div class="trend-block">
+          <div class="trend-head"><b>Attention trend</b><span>Illustrative dashboard</span></div>
+          <div class="trend-chart" role="img" aria-label="Sample attention trend rising over time; illustrative only">
+            <svg viewBox="0 0 520 100" preserveAspectRatio="none">
+              <line x1="0" y1="25" x2="520" y2="25" stroke="var(--line)" stroke-width="1" />
+              <line x1="0" y1="50" x2="520" y2="50" stroke="var(--line)" stroke-width="1" />
+              <line x1="0" y1="75" x2="520" y2="75" stroke="var(--line)" stroke-width="1" />
+              <path data-draw id="sparklinePath" d="M0 78 C55 75 74 60 118 65 C161 70 181 40 226 49 C268 58 295 27 337 36 C379 45 404 20 447 28 C480 34 499 17 520 15" fill="none" stroke="var(--accent-2)" stroke-width="2" />
+              <circle cx="520" cy="15" r="3" fill="var(--accent-2)" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="compare-row">
+          <div class="compare"><small>Sample strongest window</small><b>17:00–19:00</b></div>
+          <div class="compare"><small>Sample store vs area</small><b>+6.4%</b></div>
+        </div>
+        </div>
+        <div class="hero-stage-foot" aria-hidden="true"><span>PHYSICAL SIGNAL / 01</span><span class="hero-stage-line"></span><span>AGGREGATED VIEW</span></div>
+      </div>
+    </div></section>
+
+    <section class="section" id="product"><div class="container">
+      <h2 class="plain-title" data-reveal="up">Measure the storefront. Interpret the signal.</h2>
+      <p class="section-lead" data-reveal="up" style="transition-delay:.06s">The standard plan reports aggregated numbers, not individual identities. Every deployment is configured and documented for its specific location.</p>
+
+      <div class="story-shell">
+        <div class="story-visual surface-edge" id="storyVisual" data-active="1">
+          <div class="story-scene-label" aria-hidden="true"><span>SCENE</span><b>01 / 03</b></div>
+          <div class="story-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 360 300" role="img" aria-label="Schematic illustration: measuring storefront flow, understanding it over time, and acting on a flagged pattern.">
+            <rect x="20" y="40" width="120" height="140" fill="rgba(255,255,255,.02)" stroke="var(--line-strong)" stroke-width="1.2" />
+            <line x1="10" y1="200" x2="350" y2="200" stroke="var(--line)" stroke-width="1" />
+
+            <g class="story-layer story-layer--measure">
+              <path data-draw d="M340 150 C 260 150, 200 160, 60 155" stroke="var(--accent-2)" stroke-width="1.4" fill="none" stroke-dasharray="3 6" />
+              <circle cx="340" cy="150" r="3" fill="var(--accent-2)" />
+              <circle cx="230" cy="153" r="2" fill="var(--muted)" />
+              <circle cx="130" cy="156" r="2" fill="var(--muted)" />
+              <text x="150" y="130" fill="var(--sub)" font-size="10" font-family="ui-monospace,Menlo,Consolas,monospace">measuring flow…</text>
+            </g>
+
+            <g class="story-layer story-layer--understand">
+              <path data-draw d="M180 260 C210 250 230 230 260 235 C285 239 300 210 330 218" stroke="var(--accent-2)" stroke-width="2" fill="none" />
+              <text x="180" y="245" fill="var(--sub)" font-size="10" font-family="ui-monospace,Menlo,Consolas,monospace">hour → week</text>
+            </g>
+
+            <g class="story-layer story-layer--act">
+              <rect x="185" y="48" width="155" height="56" rx="10" fill="var(--accent-soft)" stroke="var(--accent-line)" />
+              <text x="200" y="70" fill="var(--text)" font-size="11" font-weight="700" font-family="Inter,system-ui,sans-serif">Weak hour flagged</text>
+              <text x="200" y="89" fill="var(--sub)" font-size="9.5" font-family="ui-monospace,Menlo,Consolas,monospace">Tue 14:00–16:00 · sample</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="story-steps" id="storySteps">
+          <div class="story-step" data-step="1"><div class="process-index">01</div><h3>Measure</h3><p>Estimates how many people pass, look toward the storefront and stop. Accuracy depends on camera placement, lighting, obstructions and normal model limitations.</p><div class="process-tag">Traffic → attention → stop</div></div>
+          <div class="story-step" data-step="2"><div class="process-index">02</div><h3>Understand</h3><p>Tracks changes by hour, day and week, and compares periods over time — with area context added only when a lawful, reliable benchmark exists.</p><div class="process-tag">Store → period → context</div></div>
+          <div class="story-step" data-step="3"><div class="process-index">03</div><h3>Act</h3><p>Get quarterly summaries, alerts and data-backed recommendations you can act on. These are decision support, not guaranteed outcomes or proven causes.</p><div class="process-tag">Signal → diagnosis → action</div></div>
+        </div>
+      </div>
+
+      <p class="compliance-note" data-reveal="up"><strong>Deployment privacy:</strong> camera analytics can involve personal-data processing even when the final dashboard is aggregated. We do not market facial recognition, identity tracking, emotion recognition or demographic profiling in the standard plans. Before activation, the parties must document roles, lawful basis, necessity, signage, retention and whether a DPIA is required for the location.</p>
+    </div></section>
+
+    <section class="section" id="clarity"><div class="container">
+      <h2 class="plain-title" data-reveal="up">Raw movement. Turned into an answer.</h2>
+      <p class="section-lead" data-reveal="up" style="transition-delay:.06s">Individual detections are noisy on their own. The dashboard turns them into one clear number per period — it never works the other way around.</p>
+      <div class="signal-lab surface-edge" id="signalLab" data-reveal="scale">
+        <canvas class="signal-lab-canvas" id="scatterCanvas" aria-hidden="true"></canvas>
+        <div class="signal-lab-grid" aria-hidden="true"></div>
+        <div class="signal-lab-copy signal-lab-copy--raw">
+          <span class="compare-label">Raw movement</span>
+          <b>64 moving signals</b>
+          <small>Illustrative detections entering the field</small>
+        </div>
+        <div class="signal-compressor" aria-hidden="true"><span></span><i>AGGREGATE</i><span></span></div>
+        <div class="signal-lab-copy signal-lab-copy--insight">
+          <span class="compare-label">Actionable insight</span>
+          <div class="insight-stat"><strong><span class="count-num" data-count-to="8.6" data-count-format="pct1">8.6%</span></strong><span>Stop rate, illustrative sample</span></div>
+          <div class="insight-bar"><div class="insight-bar-fill" data-bar-to="34"></div></div>
+          <small>One aggregated number per period — not per person</small>
+        </div>
+        <div class="signal-lab-status" aria-hidden="true"><span>NOISE</span><span>COMPRESSION</span><span>DECISION SIGNAL</span></div>
+      </div>
+    </div></section>
+
+    <section class="section" id="intelligence"><div class="container"><div class="split"><div data-reveal="side">
+      <span class="status-pill status-pill--roadmap">Future intelligence layer · not available yet</span>
+      <h2 class="plain-title" style="margin-top:16px">Compare your store to its surrounding area.</h2>
+      <p class="section-lead">This is planned, not available yet. We will build it once the network has enough real locations and history to make the comparisons meaningful. It is shown as product roadmap only and is not currently offered for sale.</p>
+      <div class="intel-list">
+        <div class="intel-item"><div class="intel-icon">01</div><div><b>Store vs. area</b><p>Compare the location with relevant surrounding-area patterns.</p></div></div>
+        <div class="intel-item"><div class="intel-icon">02</div><div><b>Spot changes</b><p>Flag when your numbers move differently from the surrounding-area pattern.</p></div></div>
+        <div class="intel-item"><div class="intel-icon">03</div><div><b>Explore possible causes</b><p>Suggest possible reasons — internal or external — for you to check before acting, not final answers.</p></div></div>
+      </div>
+      </div><div class="network-card surface-edge" data-reveal="scale" style="transition-delay:.1s" aria-label="Illustrative local comparison network"><div class="network-head"><b>Future local context network</b><span>Roadmap illustration — not currently available</span></div><div class="network"><svg viewBox="0 0 500 320" preserveAspectRatio="none" aria-hidden="true"><line data-draw class="net-line" x1="250" y1="150" x2="55" y2="48"/><line data-draw class="net-line" x1="250" y1="150" x2="445" y2="46"/><line data-draw class="net-line" x1="250" y1="150" x2="70" y2="270"/><line data-draw class="net-line" x1="250" y1="150" x2="425" y2="270"/><line data-draw class="net-line" x1="250" y1="150" x2="492" y2="160"/><line data-draw class="net-line" x1="250" y1="150" x2="8" y2="163"/></svg><div class="node main">Your store</div><div class="node n1">Area A</div><div class="node n2">Area B</div><div class="node n3">Area C</div><div class="node n4">Area D</div><div class="node n5">Flow</div><div class="node n6">Flow</div></div></div>
+    </div></div></section>
+
+    <section class="section" id="metrics"><div class="container">
+      <h2 class="plain-title" data-reveal="up">Turn foot traffic into a decision system.</h2>
+      <p class="section-lead" data-reveal="up" style="transition-delay:.06s">This chart is a simulation, clearly labelled. It shows the type of funnel your dashboard can display — the numbers are not real customer data.</p>
+      <div class="metrics-grid">
+        <div class="metric-card surface-edge" data-reveal="up"><h3>From passer-by to attention</h3><div class="card-muted">Illustrative conversion funnel — sample data</div><div class="funnel-chart" role="img" aria-label="Illustrative conversion funnel: passers-by 100 percent, visible 71 percent, looked 32 percent, stopped 9 percent. Sample data only."><div class="bars"><div class="bar-col"><div class="bar-shell"><div class="bar-fill" data-bar-to="100" style="height:0%"></div></div><b>Passers-by</b><small>100%</small></div><div class="bar-col"><div class="bar-shell"><div class="bar-fill" data-bar-to="71" style="height:0%"></div></div><b>Visible</b><small>71%</small></div><div class="bar-col"><div class="bar-shell"><div class="bar-fill" data-bar-to="32" style="height:0%"></div></div><b>Looked</b><small>32%</small></div><div class="bar-col"><div class="bar-shell"><div class="bar-fill" data-bar-to="9" style="height:0%"></div></div><b>Stopped</b><small>9%</small></div></div></div><div class="simulation-note"><strong>Simulation disclosure:</strong> 100%, 71%, 32% and 9% are example values only — not testimonials, benchmarks or evidence of real performance.</div></div>
+        <div class="stack" data-reveal="up" style="transition-delay:.1s">
+          <div class="statbox"><small>Timing</small><strong>Hour → week</strong><p>Identify strong and weak hours, daily patterns and weekly changes.</p></div>
+          <div class="statbox"><small>Comparison</small><strong>Now → history</strong><p>Compare periods so movement is visible in context, not as an isolated number.</p></div>
+          <div class="statbox"><small>Privacy</small><strong>Aggregated output</strong><p>Dashboard outputs are designed around counts, rates and trends, not individual identity profiles.</p></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="section" id="approach"><div class="container">
+      <h2 class="plain-title" data-reveal="up">Transparent by design. Close by choice.</h2>
+      <p class="section-lead" data-reveal="up" style="transition-delay:.06s">We do not promise perfect data. We promise useful measurement, clear limitations, transparent pricing and a close working relationship.</p>
+      <div class="trust-wrap surface-edge" data-reveal="up" style="transition-delay:.1s"><div class="trust-top"><h3>Know what you are buying — and what the data cannot prove.</h3><p>Pricing is visible upfront, standard Monitor installation and initial configuration are included, sample interface numbers are labelled, and recommendations are shown as decision support — not guarantees.</p></div><div class="trust-grid"><div class="trust-card"><div class="trust-icon">✓</div><h4>Clear economics</h4><p>Monitor is a 3-month plan: €437 per location per quarter, excluding VAT. Standard installation and initial configuration are included — there is no separate installation fee.</p></div><div class="trust-card"><div class="trust-icon">↔</div><h4>No black box</h4><p>We explain our assumptions and limitations, instead of presenting estimates as if they were certain.</p></div><div class="trust-card"><div class="trust-icon">●</div><h4>Human support</h4><p>Direct, human communication with people who understand your location.</p></div></div><div class="friend-line"><b>Client on paper. Partner in practice.</b><span>We will not oversell certainty. If the data is weak or unclear, we will say so.</span></div></div>
+    </div></section>
+
+    <section class="section" id="pricing"><div class="container">
+      <div class="pricing-head">
+        <div data-reveal="up"><span class="status-pill status-pill--available">Available now</span><h2 class="plain-title" style="margin-top:16px">One plan. Do it properly first.</h2></div>
+        <div class="pricing-note" data-reveal="up" style="transition-delay:.06s">Monitor is one 3-month plan. <strong>Standard installation and initial configuration are included.</strong></div>
+      </div>
+
+      <div class="monitor-panel spotlight surface-edge" data-spotlight data-reveal="scale">
+        <div>
+          <div class="monitor-head"><span class="status-pill status-pill--available">Available now</span></div>
+          <div class="plan-name">Monitor <span class="plan-period">· 3-month plan</span></div>
+          <div class="plan-sub">See your storefront traffic, attention and stop rate every day.</div>
+          <div class="price"><sup>€</sup>437<span> / quarter</span></div>
+          <div class="price-terms">Per location · excluding VAT</div>
+          <div class="setup">Per location · installation &amp; initial configuration included</div>
+          <div class="plan-tagline">Understand what is happening in front of your business.</div>
+          <a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor</a>
+        </div>
+        <ul class="features">
+          <li><i class="check">✓</i><span>Passer-by count, look rate and stop rate</span></li>
+          <li><i class="check">✓</i><span>Hourly, daily and weekly trends</span></li>
+          <li><i class="check">✓</i><span>Historical and strong/weak-hour comparison</span></li>
+          <li><i class="check">✓</i><span>Quarterly performance summary</span></li>
+          <li><i class="check">✓</i><span>Aggregated counts, rates and trends</span></li>
+          <li><i class="check">✓</i><span>Dashboard access</span></li>
+          <li><i class="check">✓</i><span>Basic support</span></li>
+        </ul>
+      </div>
+
+      <div class="roadmap-strip" data-reveal="up">
+        <article class="roadmap-item disabled-plan" aria-disabled="true">
+          <span class="status-pill status-pill--roadmap">Coming later</span>
+          <div class="plan-name">Intelligence</div>
+          <div class="plan-sub">Area context, comparable benchmarks and deeper diagnosis once our network has enough density and real historical data. Not available for purchase yet.</div>
+        </article>
+        <article class="roadmap-item disabled-plan" aria-disabled="true">
+          <span class="status-pill status-pill--roadmap">Coming later</span>
+          <div class="plan-name">Growth Partner</div>
+          <div class="plan-sub">Hands-on optimisation work after we have enough operating experience and evidence to support it responsibly. Not available for purchase yet.</div>
+        </article>
+      </div>
+    </div></section>
+
+    <section class="section approved-section" id="approved"><div class="container">
+      <div class="approved-card" data-reveal="up">
+        <div class="approved-copy">
+          <span class="kicker">Already approved?</span>
+          <h2>Ready to get Monitor <span class="accent-text">installed at your location?</span></h2>
+          <p>After we approve your application, we send you a unique approval code. Enter it below to unlock payment. Once payment is confirmed, you will pick your installation date and time. There is no separate installation fee.</p>
+          <div class="process-row" aria-label="Approved customer process"><span>1. Approved</span><i>→</i><span>2. Pay</span><i>→</i><span>3. Schedule</span><i>→</i><span>4. Install</span></div>
+        </div>
+        <form class="approval-box surface-edge" id="approvalForm">
+          <label for="approvalCode">Approval code</label>
+          <div class="approval-input-row"><input id="approvalCode" name="approvalCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="e.g. TM-AB12-CD34" required><button class="btn btn-primary" type="submit">Verify code</button></div>
+          <p class="field-help" style="font-size:11px;color:var(--sub);line-height:1.5;margin:10px 0 0">Codes are generated only after we approve an application. They will be checked securely before any payment link is shown.</p>
+          <div class="approval-status" id="approvalStatus" role="status" aria-live="polite"></div>
+          <a class="btn btn-primary payment-unlock" id="paymentUnlock" href="#" hidden rel="noopener">Proceed to secure payment</a>
+        </form>
+      </div>
+    </div></section>
+
+    <section class="section" id="faq"><div class="container"><div class="privacy-banner surface-edge" data-reveal="up"><div><h2 class="plain-title" style="font-size:clamp(28px,3.4vw,42px)">Less tracking on the website. More clarity in the product.</h2><p class="section-lead" style="font-size:14.5px">This site loads no analytics scripts, ad pixels, external fonts or third-party embeds, and sets no cookies of its own. Applications go through our review workflow; installation scheduling stays locked until you are approved and have paid.</p></div><div class="privacy-points"><div class="privacy-point"><b>No website analytics</b><span>No Google Analytics, Meta Pixel or equivalent tracking is loaded by this codebase.</span></div><div class="privacy-point"><b>No third-party embeds</b><span>No YouTube, maps, chat widgets, external font files or review widgets load automatically.</span></div><div class="privacy-point"><b>Data minimisation</b><span>The initial application asks only for business contact, location and technical-fit information. Installation date and time are chosen only after approval and payment.</span></div><div class="privacy-point"><b>Legal pages</b><span>Privacy, cookies, terms, refunds and accessibility are linked in the footer.</span></div></div></div><div class="faq"><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What can I buy right now?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Monitor only: one 3-month plan, priced at €437 per location per quarter, excluding VAT, with standard installation and initial configuration included. Intelligence and Growth Partner are roadmap products and are not available for purchase yet.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Are the dashboard figures real customer results?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>No. The dashboard figures and charts shown here are illustrative examples, not customer results. Real results depend on your location, setup and measurement quality.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Does “aggregated” mean cameras are automatically outside the GDPR?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>No. Image processing can be personal-data processing before an aggregated output is produced. Each deployment needs a documented privacy assessment, lawful basis, minimisation, signage and appropriate retention; a DPIA may be required in higher-risk monitoring scenarios.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Does this website use tracking cookies?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>The current site code sets no cookies and loads no analytics or advertising trackers. If optional tracking is added later, it must not load before any legally required consent is obtained.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Why can’t I buy Intelligence yet?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Because area comparisons only become meaningful once we have enough stores and history in the network. We would rather wait than sell something we cannot support properly yet.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What do you mean by a close relationship?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Direct communication and honest conversations about what the data can and cannot tell you. We aim to work like a partner, not a ticket queue.</p></div></div></div></div></div></section>
+
+    <section class="section"><div class="container"><div class="final-card surface-edge" data-reveal="scale"><div><h2>Start with Monitor. <span class="gradient-text">Earn the next layer later.</span></h2><p>Apply first, let us check the location, then pay only after approval. Standard installation is included in the 3-month Monitor plan — €437 per location per quarter, excluding VAT.</p><div class="hero-actions"><a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor</a><a class="btn" href="#approved">Already approved?</a></div></div></div></div></section>
+    <section class="container" id="contact" aria-labelledby="contact-title">
+      <div class="contact-card">
+        <div>
+          <span class="kicker">Contact · Target Media Analytics</span>
+          <h2 id="contact-title">Let’s talk about <span class="gradient-text">your storefront.</span></h2>
+          <p>Questions about Monitor or whether it fits your location? Get in touch directly.</p>
+          <a class="btn btn-primary whatsapp-link" href="https://wa.me/31612659017" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.35 7.89L3 21l1.57-4.45A9 9 0 1 1 21 11.5Z"/><path d="M8.5 8.5c0 3 2 5 5.2 6.4l1.8-1.6-2-1.1-1 1c-1.4-.7-2.2-1.5-2.8-2.8l1-1-1.1-2Z"/></svg>
+            Chat on WhatsApp <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <address class="contact-details">
+          <a class="contact-detail" href="tel:+31612659017"><span><small>Call us</small><b>+31 6 12659017</b></span><span aria-hidden="true">↗</span></a>
+          <a class="contact-detail" href="mailto:targetai1920@gmail.com"><span><small>Email us</small><b>targetai1920@gmail.com</b></span><span aria-hidden="true">↗</span></a>
+          <div class="contact-detail"><span><small>Business address</small><b>Rijndijk 136, 2394 AK Hazerswoude-Rijndijk</b>Zuid-Holland, Netherlands</span></div>
+        </address>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="container footer-grid"><div class="footer-brand">Target Media Analytics</div><nav class="footer-links" aria-label="Legal and footer navigation"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></nav><div class="legal-status">© 2026 Target Media Analytics · B2B · Monitor applications only</div></div></footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    const q=(s,r=document)=>r.querySelector(s);
+    const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
+
+    const menuBtn=q('#menuBtn'),navLinks=q('#navLinks');
+    menuBtn.addEventListener('click',()=>{
+      const open=menuBtn.classList.toggle('open');
+      navLinks.classList.toggle('mobile',open);
+      menuBtn.setAttribute('aria-expanded',String(open));
+      menuBtn.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');
+    });
+    qa('#navLinks a').forEach(a=>a.addEventListener('click',()=>{
+      menuBtn.classList.remove('open');
+      navLinks.classList.remove('mobile');
+      menuBtn.setAttribute('aria-expanded','false');
+      menuBtn.setAttribute('aria-label','Open navigation menu');
+    }));
+
+    qa('.faq-q').forEach(btn=>btn.addEventListener('click',()=>{
+      const item=btn.closest('.faq-item');
+      const open=btn.getAttribute('aria-expanded')!=='true';
+      btn.setAttribute('aria-expanded',String(open));
+      item.classList.toggle('open',open);
+    }));
+
+    const APPROVAL_ENDPOINT='https://target-media.onrender.com/api/approval/verify';
+    const approvalForm=q('#approvalForm'),approvalStatus=q('#approvalStatus'),paymentUnlock=q('#paymentUnlock');
+
+    approvalForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const code=q('#approvalCode').value.trim().toUpperCase();
+      paymentUnlock.hidden=true;
+      paymentUnlock.removeAttribute('href');
+
+      if(!code){
+        approvalStatus.textContent='Enter the approval code we sent you.';
+        return;
+      }
+
+      approvalStatus.textContent='Checking code…';
+      try{
+        const response=await fetch(APPROVAL_ENDPOINT,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'verifyApprovalCode',code})
+        });
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok||data.ok!==true)throw new Error('verify');
+        if(data.valid===true&&data.paymentUrl){
+          approvalStatus.textContent='Code approved. You can continue to secure payment.';
+          paymentUnlock.href=data.paymentUrl;
+          paymentUnlock.hidden=false;
+        }else if(data.valid===true){
+          approvalStatus.textContent='Code approved. Secure payment is being connected and will appear here once activated.';
+        }else{
+          approvalStatus.textContent='That code is not valid or is no longer active. Check the code and try again.';
+        }
+      }catch(err){
+        approvalStatus.textContent='We could not verify the code right now. Please try again later.';
+      }
+    });
+  </script>
+
+  <!-- ============================================================
+       Motion layer — purely presentational, added after and
+       independent of the business-logic script above. Loads locally
+       vendored GSAP + ScrollTrigger (no build step, no runtime CDN)
+       and a local motion.js that only ever reads DOM state; it never
+       touches endpoints, form fields, or verification logic. -->
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="home-motion.js?v=3"></script>
+  <script src="hardware-explode.js?v=1"></script>
+</body>
+</html>

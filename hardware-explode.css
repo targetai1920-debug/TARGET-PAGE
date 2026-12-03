@@ -1,0 +1,17 @@
+/* Home background: armored mini PC that explodes/closes with scroll, every part
+   spinning on its own, plus a camera scanning the board. Assets are rendered on
+   pure black, so the whole layer is screen-blended onto the dark page: black
+   drops out and only light (the hardware, rings, beam) is added. */
+.hx-stage{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#000;mix-blend-mode:screen;opacity:.9;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0%,#000 48%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0%,#000 48%)}
+.hx-stage video,.hx-stage img{display:block;mix-blend-mode:screen}
+.hx-ring{position:absolute;left:var(--cx);top:var(--cy);width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(150,125,255,.55);box-shadow:0 0 26px rgba(124,108,240,.45),inset 0 0 20px rgba(124,108,240,.22);transform:translate(-50%,-50%);opacity:0}
+.hx-svg{position:absolute;inset:0;width:100%;height:100%}
+.hx-svg .hx-link{stroke:rgba(169,156,255,.5);stroke-width:1;stroke-dasharray:3 6}
+.hx-beam{fill:url(#hxBeamGrad)}
+.hx-scan{stroke:#a58cff;stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(165,140,255,.95))}
+.hx-board{position:absolute;left:var(--cx);top:var(--cy);width:var(--bw);transform:translate(-50%,-50%);will-change:transform,opacity}
+.hx-part{position:absolute;left:0;top:0;width:var(--pw);height:var(--pw);object-fit:contain;will-change:transform}
+.hx-cam{position:absolute;left:0;top:0;width:var(--cw);height:var(--cw)}
+.hx-lens{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle,rgba(170,140,255,.95),rgba(124,108,240,.4) 40%,transparent 70%)}
+@media(max-width:900px){.hx-stage{opacity:.5;-webkit-mask-image:none;mask-image:none}}
