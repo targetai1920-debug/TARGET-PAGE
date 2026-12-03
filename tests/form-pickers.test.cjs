@@ -184,3 +184,26 @@ test('website / Instagram: only real web links, written out in full; empty is al
     assert.equal(r.error, error, `${input} → ${r.error}`);
   }
 });
+
+// ------------------------------------------------------------------ e-mail address
+test('e-mail: format only — something before the @ and a real domain after it', () => {
+  const ok = {
+    'naam@bedrijf.nl': 'naam@bedrijf.nl', ' Naam.Achternaam@Bedrijf.NL ': 'Naam.Achternaam@bedrijf.nl', 'info+test@sub.bedrijf.co.uk': 'info+test@sub.bedrijf.co.uk',
+    'naam@gmail.com.': 'naam@gmail.com', '_x@y.nl': '_x@y.nl', 'o\'brien@shop.ie': 'o\'brien@shop.ie', 'a@b.nl': 'a@b.nl'
+  };
+  for (const [input, email] of Object.entries(ok)) {
+    const r = T.checkEmail(input);
+    assert.equal(r.valid, true, `${input} → ${JSON.stringify(r)}`);
+    assert.equal(r.email, email, input);
+  }
+  const bad = [['', 'required'], ['   ', 'required'], ['naam', 'noAt'], ['naam.bedrijf.nl', 'noAt'], ['naam@', 'domain'], ['naam@gmail', 'domain'],
+    ['naam@gmail.c', 'domain'], ['naam@gmail..com', 'domain'], ['naam@-x.nl', 'domain'], ['naam@1.2.3.4', 'domain'], ['naam@x.nl/abc', 'domain'],
+    ['naam@x,nl', 'domain'], ['naam@localhost', 'domain'], ['@bedrijf.nl', 'invalid'], ['naam@@gmail.com', 'invalid'], ['naam @gmail.com', 'invalid'],
+    ['.naam@x.nl', 'invalid'], ['na..am@x.nl', 'invalid'], ['naam.@x.nl', 'invalid'], ['naam,x@y.nl', 'invalid'], ['=x@y.nl', 'invalid'],
+    ['=HYPERLINK("x")@y.nl', 'invalid'], ['+x@y.nl', 'invalid']];
+  for (const [input, error] of bad) {
+    const r = T.checkEmail(input);
+    assert.equal(r.valid, false, input);
+    assert.equal(r.error, error, `${input} → ${r.error}`);
+  }
+});

@@ -19,6 +19,9 @@ The Monitor application form has two pickers (`form-pickers.js`, `form-pickers.c
 - **Website or Instagram** (optional): only real web links are accepted (`www.shop.nl`,
   `instagram.com/shop`); the link is sent written out in full (`https://www.shop.nl`). `@handles`,
   e-mail addresses and plain text are refused, also by the backend.
+- **Work email**: format check only (something before the `@`, a real domain after it, e.g.
+  `naam@bedrijf.nl`); no verification e-mail is sent. Spaces are trimmed and the domain is sent in
+  lower case. The backend applies the same rule.
 
 Files:
 

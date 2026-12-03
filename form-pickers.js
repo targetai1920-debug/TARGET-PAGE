@@ -5,6 +5,7 @@
   · City:  <input data-city-nl> becomes a searchable list of all Dutch places (BAG woonplaatsen);
     the value sent is the official place name.
   · Link:  <input data-url-field> (website / Instagram) accepts only real web links and sends them written out in full.
+  · Email: <input data-email-field> accepts only well-formed addresses (name@domain.tld); format only, no verification.
   Depends on vendor/libphonenumber-max.js, nl-places.js and form-pickers-logic.js. No other dependencies.
 */
 (function () {
@@ -57,6 +58,15 @@
           handle: 'Plak de volledige link naar je profiel, bijvoorbeeld https://instagram.com/jouwbedrijf.',
           server: 'We konden deze link niet controleren. Kijk hem na en probeer het opnieuw.'
         }
+      },
+      email: {
+        errors: {
+          required: 'Vul je e-mailadres in.',
+          noAt: 'Een e-mailadres heeft een @, bijvoorbeeld naam@bedrijf.nl.',
+          domain: 'Controleer het deel na de @, bijvoorbeeld naam@bedrijf.nl.',
+          invalid: 'Vul een geldig e-mailadres in, bijvoorbeeld naam@bedrijf.nl.',
+          server: 'We konden dit e-mailadres niet controleren. Kijk het na en probeer het opnieuw.'
+        }
       }
     },
     en: {
@@ -102,6 +112,15 @@
           invalid: 'Please enter a valid link, for example https://www.yourbusiness.nl.',
           handle: 'Please paste the full link to your profile, for example https://instagram.com/yourbusiness.',
           server: 'We could not verify this link. Please check it and try again.'
+        }
+      },
+      email: {
+        errors: {
+          required: 'Please enter your email address.',
+          noAt: 'An email address needs an @, for example name@business.nl.',
+          domain: 'Please check the part after the @, for example name@business.nl.',
+          invalid: 'Please enter a valid email address, for example name@business.nl.',
+          server: 'We could not verify this email address. Please check it and try again.'
         }
       }
     }
@@ -918,23 +937,28 @@
   Object.defineProperty(CityField.prototype, 'value', { get: function () { return this.input.value.trim(); } });
   Object.defineProperty(CityField.prototype, 'place', { get: function () { return this.selected; } });
 
-  // ================================================================== website / Instagram link
-  // <input data-url-field>: optional; when filled it must be a real web link. On leaving the field the link is
-  // written out in full ("www.shop.nl" → "https://www.shop.nl"), which is also the value that is sent.
-  function UrlField(input) {
+  // ================================================================== checked text fields: website link, e-mail
+  // <input data-url-field>: optional; when filled it must be a real web link, written out in full on leaving the field
+  //   ("www.shop.nl" → "https://www.shop.nl"), which is the value that is sent.
+  // <input data-email-field>: required; format check only (name@domain.tld), no mailbox verification.
+  var TEXT_KINDS = {
+    url: { check: function (v) { return T.checkUrl(v); }, out: 'url', attrs: { type: 'url', inputmode: 'url', autocomplete: 'url', maxlength: '300' } },
+    email: { check: function (v) { return T.checkEmail(v); }, out: 'email', attrs: { type: 'email', inputmode: 'email', autocomplete: 'email', maxlength: '254' } }
+  };
+  function TextField(input, kind) {
+    var k = TEXT_KINDS[kind];
+    this.k = k;
     this.input = input;
-    this.id = 'tmurl' + (++uid);
-    this.t = I18N[pickLang(input)].url;
+    this.id = 'tm' + kind + (++uid);
+    this.t = I18N[pickLang(input)][kind];
     this.touched = false;
+    this.forceRequired = false;
     this.serverError = false;
-    input.setAttribute('type', 'url');
-    input.setAttribute('inputmode', 'url');
-    input.setAttribute('autocomplete', 'url');
+    for (var a in k.attrs) input.setAttribute(a, k.attrs[a]);
     input.setAttribute('autocapitalize', 'none');
     input.setAttribute('spellcheck', 'false');
-    input.setAttribute('maxlength', '300');
-    input.classList.add('tmurl-input');
-    this.hint = el('p', { class: 'tmpick-hint tmurl-hint', id: this.id + '-hint', hidden: true });
+    input.classList.add('tmtext-input', 'tm' + kind + '-input');
+    this.hint = el('p', { class: 'tmpick-hint tm' + kind + '-hint', id: this.id + '-hint', hidden: true });
     input.parentNode.insertBefore(this.hint, input.nextSibling);
     var describedBy = (input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
     describedBy.push(this.hint.id);
@@ -948,21 +972,21 @@
       self.commit();
       self.update();
     });
-    // Enter submits the form, and the browser checks type=url before our submit handler runs: write the link out first
+    // Enter submits the form, and the browser checks type=url/email before our submit handler runs: tidy the value first
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { self.commit(); self.update(); } });
-    input.addEventListener('invalid', function () { self.touched = true; self.update(); });
+    input.addEventListener('invalid', function () { self.touched = true; self.forceRequired = true; self.update(); });
     this.update();
   }
-  UrlField.prototype.commit = function () {
-    var r = T.checkUrl(this.input.value);
-    if (r.valid && this.input.value !== r.url) this.input.value = r.url;
+  TextField.prototype.commit = function () {
+    var r = this.k.check(this.input.value);
+    if (r.valid && this.input.value !== r[this.k.out]) this.input.value = r[this.k.out];
   };
-  UrlField.prototype.update = function () {
-    var r = T.checkUrl(this.input.value);
+  TextField.prototype.update = function () {
+    var r = this.k.check(this.input.value);
     var msg = this.serverError ? this.t.errors.server : (r.valid ? '' : this.t.errors[r.error] || this.t.errors.invalid);
-    // a written-out link always satisfies type=url; the custom message covers everything else
     this.input.setCustomValidity(msg);
-    var showError = !!msg && (this.touched || this.serverError);
+    // an empty required field is only flagged once the form was submitted, not when tabbing past it
+    var showError = !!msg && (this.touched || this.serverError) && !(r.error === 'required' && !this.forceRequired && !this.serverError);
     this.input.classList.toggle('is-invalid', showError);
     this.input.setAttribute('aria-invalid', showError ? 'true' : 'false');
     this.hint.hidden = !showError;
@@ -971,17 +995,27 @@
     announceError(this, msg, showError);
     return r.valid && !this.serverError;
   };
-  UrlField.prototype.validate = function (opts) {
-    if (opts && opts.show) this.touched = true;
+  TextField.prototype.validate = function (opts) {
+    if (opts && opts.show) { this.touched = true; this.forceRequired = true; }
     this.commit();
     return this.update();
   };
-  UrlField.prototype.showServerError = function () {
+  TextField.prototype.showServerError = function () {
     this.serverError = true; this.touched = true;
     this.update();
     this.input.focus();
   };
-  Object.defineProperty(UrlField.prototype, 'value', { get: function () { var r = T.checkUrl(this.input.value); return r.valid ? r.url : ''; } });
+  Object.defineProperty(TextField.prototype, 'value', { get: function () { var r = this.k.check(this.input.value); return r.valid ? r[this.k.out] : ''; } });
+  function textEnhancer(kind) {
+    return {
+      enhance: function (input) {
+        if (!input) return null;
+        var key = '_tm' + kind;
+        if (!input[key]) input[key] = new TextField(input, kind);
+        return input[key];
+      }
+    };
+  }
 
   // ------------------------------------------------------------------ public API
   function enhancer(Ctor, key) {
@@ -997,5 +1031,6 @@
   }
   window.TMPhoneField = enhancer(PhoneField, '_tmphone');
   window.TMCityField = enhancer(CityField, '_tmcity');
-  window.TMUrlField = enhancer(UrlField, '_tmurl');
+  window.TMUrlField = textEnhancer('url');
+  window.TMEmailField = textEnhancer('email');
 })();

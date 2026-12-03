@@ -60,9 +60,9 @@
 }
 .tmcity-toggle:active{background:rgba(255,255,255,.06)}
 
-/* ---------- website / Instagram link ---------- */
-.field input.tmurl-input.is-invalid{border-color:rgba(255,146,172,.6)}
-.field input.tmurl-input.is-invalid:focus{box-shadow:0 0 0 3px rgba(255,146,172,.12)}
+/* ---------- checked text fields: website / Instagram link, e-mail ---------- */
+.field input.tmtext-input.is-invalid{border-color:rgba(255,146,172,.6)}
+.field input.tmtext-input.is-invalid:focus{box-shadow:0 0 0 3px rgba(255,146,172,.12)}
 
 /* ---------- panel (top layer via Popover API; fixed fallback otherwise) ---------- */
 .tmpick-panel{

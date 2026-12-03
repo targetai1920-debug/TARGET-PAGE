@@ -224,6 +224,13 @@
   // "https://instagram.com/shop". "@shop", plain words, e-mail addresses and other schemes are refused.
   // The Render server applies the same rules.
   var URL_MAX = 300;
+  // a public domain name: at least "name.tld", letters-only (or punycode) top-level domain, no IP addresses
+  function validHost(host) {
+    var labels = String(host).split('.');
+    return labels.length >= 2 &&
+      labels.every(function (l) { return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l); }) &&
+      /^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels[labels.length - 1]);
+  }
   function checkUrl(raw) {
     var s = String(raw == null ? '' : raw).trim();
     if (!s) return { valid: true, url: '' };
@@ -234,11 +241,29 @@
     var u;
     try { u = new URL(s); } catch (e) { return { valid: false, error: 'invalid' }; }
     if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return { valid: false, error: 'invalid' };
-    var host = u.hostname.toLowerCase().replace(/\.$/, ''), labels = host.split('.');
-    if (labels.length < 2 || !labels.every(function (l) { return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l); })) return { valid: false, error: 'invalid' };
-    if (!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels[labels.length - 1])) return { valid: false, error: 'invalid' };
+    var host = u.hostname.toLowerCase().replace(/\.$/, '');
+    if (!validHost(host)) return { valid: false, error: 'invalid' };
     var rest = u.pathname === '/' && !u.search && !u.hash ? '' : u.pathname + u.search + u.hash;
     return { valid: true, url: u.protocol + '//' + host + (u.port ? ':' + u.port : '') + rest };
+  }
+
+  // ------------------------------------------------------------------ e-mail address
+  // Format only, no mailbox check: something before the @ and a real domain after it ("naam@bedrijf.nl").
+  // The domain is written in lower case. The name must start with a letter, digit or _ (never "=", which
+  // Google Sheets would read as a formula). The Render server applies the same rules.
+  function checkEmail(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { valid: false, error: 'required' };
+    var parts = s.split('@');
+    if (parts.length === 1) return { valid: false, error: 'noAt' };
+    if (parts.length > 2 || /\s/.test(s) || s.length > 254) return { valid: false, error: 'invalid' };
+    var local = parts[0], domain = parts[1].toLowerCase().replace(/\.$/, '');
+    if (!local || local.length > 64 || !/^[a-z0-9_][a-z0-9!#$%&'*+\/=?^_`{|}~-]*(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*$/i.test(local)) return { valid: false, error: 'invalid' };
+    if (!domain || /[\/?#:\[\]\\%]/.test(domain)) return { valid: false, error: 'domain' };
+    var host;
+    try { host = new URL('http://' + domain).hostname; } catch (e) { host = ''; }
+    if (!validHost(host)) return { valid: false, error: 'domain' };
+    return { valid: true, email: local + '@' + domain };
   }
 
   // ------------------------------------------------------------------ Dutch places
@@ -288,6 +313,6 @@
     checkPhone: checkPhone, leadingCallingCode: leadingCallingCode, formatPartial: formatPartial, maxDigits: maxDigits,
     example: example, callingCode: function (iso) { return L.getCountryCallingCode(iso); },
     places: places, searchPlaces: searchPlaces, matchPlace: matchPlace,
-    placesSource: PLACES.source, checkUrl: checkUrl
+    placesSource: PLACES.source, checkUrl: checkUrl, checkEmail: checkEmail
   };
 });

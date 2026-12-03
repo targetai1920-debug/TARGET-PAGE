@@ -50,7 +50,7 @@
         <div class="form-grid">
           <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" autocomplete="name" required placeholder="e.g. Alex de Vries"></div>
           <div class="field"><label for="businessName">Business name</label><input id="businessName" name="businessName" autocomplete="organization" required placeholder="e.g. Northside Barbers"></div>
-          <div class="field"><label for="workEmail">Work email</label><input id="workEmail" name="workEmail" type="email" autocomplete="email" required placeholder="name@business.nl"></div>
+          <div class="field"><label for="workEmail">Work email</label><input id="workEmail" name="workEmail" type="email" inputmode="email" autocomplete="email" required placeholder="name@business.nl" data-email-field></div>
           <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="6 12345678" data-phone-intl data-default-country="NL"></div>
           <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod" required><option value="">Choose one</option><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>
           <div class="field"><label for="businessType">Business type</label><input id="businessType" name="businessType" required placeholder="e.g. Barber shop"></div>
@@ -148,6 +148,7 @@
     const phoneField=window.TMPhoneField?TMPhoneField.enhance(q('#phone')):null;
     const cityField=window.TMCityField?TMCityField.enhance(q('#city')):null;
     const websiteField=window.TMUrlField?TMUrlField.enhance(q('#website')):null;
+    const emailField=window.TMEmailField?TMEmailField.enhance(q('#workEmail')):null;
     let submitting=false;
 
     const SUBMIT_ERRORS={
@@ -172,6 +173,7 @@
       if(phoneField)phoneField.validate({show:true});
       if(cityField)cityField.validate({show:true});
       if(websiteField)websiteField.validate({show:true});
+      if(emailField)emailField.validate({show:true});
       if(!appForm.reportValidity())return;
 
       const objectives=qa('input[name="objectives"]:checked',appForm).map(x=>x.value);
@@ -185,6 +187,7 @@
       if(phoneField)payload.phone=phoneField.value;  // E.164, e.g. +31612345678 or +32470123456
       if(cityField)payload.city=cityField.value;     // official Dutch place name (BAG), e.g. 's-Gravenhage
       if(websiteField)payload.website=websiteField.value;  // full link, e.g. https://instagram.com/yourbusiness, or ''
+      if(emailField)payload.workEmail=emailField.value;    // trimmed, domain in lower case
 
       submitting=true;
       submitBtn.disabled=true;
@@ -225,6 +228,7 @@
         showNote(SUBMIT_ERRORS[code]||SUBMIT_ERRORS.fallback,true);
         if(code==='invalid_phone'&&phoneField)phoneField.showServerError();
         if(code==='invalid_website'&&websiteField)websiteField.showServerError();
+        if(code==='invalid_email'&&emailField)emailField.showServerError();
       }finally{
         clearTimeout(slowTimer);
         if(!registered){
