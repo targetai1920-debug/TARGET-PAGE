@@ -7,7 +7,7 @@
   <meta name="description" content="Apply for Target Media Analytics Monitor so we can review whether your location is a suitable fit.">
   <title>Apply for Monitor — Target Media Analytics</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="phone-field.css">
+  <link rel="stylesheet" href="form-pickers.css">
   <style>
     /* page-specific: apply.html */
     .hero{padding:126px 0 34px}
@@ -51,7 +51,7 @@
           <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" autocomplete="name" required placeholder="e.g. Alex de Vries"></div>
           <div class="field"><label for="businessName">Business name</label><input id="businessName" name="businessName" autocomplete="organization" required placeholder="e.g. Northside Barbers"></div>
           <div class="field"><label for="workEmail">Work email</label><input id="workEmail" name="workEmail" type="email" autocomplete="email" required placeholder="name@business.nl"></div>
-          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+31 6 12345678" data-phone-nl></div>
+          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="6 12345678" data-phone-intl data-default-country="NL"></div>
           <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod" required><option value="">Choose one</option><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>
           <div class="field"><label for="businessType">Business type</label><input id="businessType" name="businessType" required placeholder="e.g. Barber shop"></div>
           <div class="field"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" inputmode="url" placeholder="https://... or @business"></div>
@@ -63,7 +63,7 @@
         <div class="form-section-head"><span>2</span><div><h2>Your location</h2><p>Enough information to judge whether Monitor can be installed and measured sensibly.</p></div></div>
         <div class="form-grid">
           <div class="field full"><label for="streetAddress">Installation address</label><input id="streetAddress" name="streetAddress" autocomplete="street-address" required placeholder="Street and number"></div>
-          <div class="field"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required placeholder="e.g. Rotterdam"></div>
+          <div class="field"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required placeholder="e.g. Rotterdam" data-city-nl></div>
           <div class="field"><label for="postcode">Postcode</label><input id="postcode" name="postcode" autocomplete="postal-code" required placeholder="1234 AB"></div>
           <div class="field"><label for="storefrontVisible">Storefront or entrance visible from the street?</label><select id="storefrontVisible" name="storefrontVisible" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
           <div class="field"><label for="footTraffic">Typical foot traffic</label><select id="footTraffic" name="footTraffic" required><option value="">Choose one</option><option>Low</option><option>Medium</option><option>High</option><option>Not sure</option></select></div>
@@ -125,9 +125,10 @@
 
   <footer><div class="wrap footer-links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></div></footer>
 
-  <script src="phone-nl-data.js"></script>
-  <script src="phone-nl.js"></script>
-  <script src="phone-field.js"></script>
+  <script src="vendor/libphonenumber-max.js"></script>
+  <script src="nl-places.js"></script>
+  <script src="form-pickers-logic.js"></script>
+  <script src="form-pickers.js"></script>
   <script>
     const q=(s,r=document)=>r.querySelector(s);
     const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -145,6 +146,7 @@
     const submitLabel=submitBtn.textContent;
     const defaultNote=submissionNote.innerHTML;
     const phoneField=window.TMPhoneField?TMPhoneField.enhance(q('#phone')):null;
+    const cityField=window.TMCityField?TMCityField.enhance(q('#city')):null;
     let submitting=false;
 
     const SUBMIT_ERRORS={
@@ -166,6 +168,7 @@
       e.preventDefault();
       if(submitting)return;                       // double click / double Enter: one request only
       if(phoneField)phoneField.validate({show:true});
+      if(cityField)cityField.validate({show:true});
       if(!appForm.reportValidity())return;
 
       const objectives=qa('input[name="objectives"]:checked',appForm).map(x=>x.value);
@@ -176,7 +179,8 @@
       payload.pricePerQuarter=437;
       payload.installationFee=0;
       payload.requestId=APPLICATION_REQUEST_ID;
-      if(phoneField)payload.phone=phoneField.value;  // E.164, e.g. +31612345678
+      if(phoneField)payload.phone=phoneField.value;  // E.164, e.g. +31612345678 or +32470123456
+      if(cityField)payload.city=cityField.value;     // official Dutch place name (BAG), e.g. 's-Gravenhage
 
       submitting=true;
       submitBtn.disabled=true;

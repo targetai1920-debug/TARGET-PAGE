@@ -7,14 +7,23 @@ videos). The backend (Render server, approvals, dashboard API, payments) and all
 secrets live in a separate private repository and in Render environment
 variables. Never commit keys, tokens or passwords here.
 
-## Phone field (apply.html)
+## Phone and city fields (apply.html)
 
-The Monitor application form uses a Dutch phone picker (`phone-field.js`, `phone-field.css`)
-with all 141 official geographic area codes plus 06 / 085 / 088 (and 084 / 087 / 091 via search).
-The number is validated in the browser and sent to the backend in E.164 (`+31612345678`).
+The Monitor application form has two pickers (`form-pickers.js`, `form-pickers.css`):
 
-- `phone-nl-data.js` — area codes and places (ACM netnummers, Nummerplan, nl.wikipedia).
-- `phone-nl.js` — parsing, validation, formatting and search (also works in Node).
-- Tests: `node --test tests/phone-nl.test.cjs` (no dependencies).
+- **Phone / WhatsApp**: a country picker with every country and territory (245, Netherlands by default,
+  searchable by name, code or `+31`). The number is checked for the chosen country in the browser and
+  sent to the backend in E.164 (`+31612345678`, `+32470123456`). The Render backend checks it again.
+- **City**: a searchable list of all 2,502 official Dutch places (woonplaatsen). Common names work too
+  (`Den Haag`, `Den Bosch`); the value sent is the official name (`'s-Gravenhage`, `'s-Hertogenbosch`).
 
-Rollback: revert the commit that added these files; the previous form used a plain text input.
+Files:
+
+- `form-pickers-logic.js` — validation, formatting and search, no DOM (also runs in Node).
+- `vendor/libphonenumber-max.js` — libphonenumber-js 1.13.18 (MIT; phone metadata from Google
+  libphonenumber, Apache 2.0). Licences next to it.
+- `nl-places.js` — places, municipalities and provinces from CBS StatLine table 86312NED
+  (BAG woonplaatsen on 1 January 2026), plus common alternative names.
+- Tests: `node --test tests/form-pickers.test.cjs` (no dependencies).
+
+Rollback: revert the commit that added these files.

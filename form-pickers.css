@@ -1,0 +1,157 @@
+/*
+  Target Media — phone country picker + Dutch town picker (apply.html).
+  Uses the shared tokens from styles.css. Plain CSS, no build step.
+*/
+
+/* ---------- shared control shell ---------- */
+.tmpick-control{
+  position:relative;display:flex;align-items:stretch;min-width:0;
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface-2);
+  transition:border-color .15s var(--ease),background .15s var(--ease),box-shadow .15s var(--ease);
+}
+.tmpick-control:focus-within,.tmpick-control.is-picking{border-color:var(--accent-line);background:#1e1e26}
+.tmpick-control:has(input:focus-visible){outline:2px solid var(--accent-2);outline-offset:3px}
+.tmpick-control.is-invalid{border-color:rgba(255,146,172,.6)}
+.tmpick-control.is-invalid:focus-within{box-shadow:0 0 0 3px rgba(255,146,172,.12)}
+.field .tmpick-control input{
+  flex:1 1 auto;min-width:0;width:auto;border:0;background:transparent;
+}
+.field .tmpick-control input:focus{background:transparent}
+.field .tmpick-control input:focus-visible{outline:none}
+
+.tmpick-chevron{display:inline-flex;color:var(--muted);transition:transform .2s var(--ease),color .15s var(--ease)}
+[aria-expanded="true"] > .tmpick-chevron{transform:rotate(180deg);color:var(--accent-2)}
+
+.tmpick-hint{margin:2px 0 0;min-height:18px;font-size:12px;line-height:1.5;color:var(--sub)}
+.tmpick-hint.is-error{color:var(--danger)}
+.tmpick-hint.is-valid{color:var(--good)}
+.tmpick-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* flags: emoji where the OS draws them, a small ISO code badge elsewhere (Windows) */
+.tmpick-flag{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:24px;font-size:19px;line-height:1}
+.tmpick-flag--code{
+  width:26px;height:18px;border-radius:4px;font:700 9.5px/1 var(--mono);letter-spacing:.04em;
+  color:var(--muted);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line-strong);
+}
+
+/* ---------- phone: [flag +31 ▾ | number] ---------- */
+.field .tmphone-control .tmphone-input{
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:12px 13px 12px 12px;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+}
+.tmphone-trigger{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:46px;margin:0;padding:0 10px 0 11px;
+  border:0;border-right:1px solid var(--line);border-radius:var(--radius-sm) 0 0 var(--radius-sm);
+  background:transparent;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;
+  font-variant-numeric:tabular-nums;transition:background .15s var(--ease),color .15s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.tmphone-trigger:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:var(--radius-sm)}
+.tmphone-trigger:active{background:rgba(255,255,255,.06)}
+.tmphone-flag-slot{display:inline-flex}
+.tmphone-trigger-code{min-width:3ch}
+
+/* ---------- city: [town input | ▾] ---------- */
+.field .tmcity-control .tmcity-input{border-radius:var(--radius-sm) 0 0 var(--radius-sm);padding-right:6px}
+.tmcity-toggle{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;margin:0;padding:0;
+  border:0;border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:transparent;color:var(--muted);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .15s var(--ease);
+}
+.tmcity-toggle:active{background:rgba(255,255,255,.06)}
+
+/* ---------- panel (top layer via Popover API; fixed fallback otherwise) ---------- */
+.tmpick-panel{
+  position:fixed;inset:auto;margin:0;padding:0;box-sizing:border-box;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  color:var(--text);background:#17171d;
+  border:1px solid var(--line-strong);border-radius:var(--radius-md);
+  box-shadow:0 24px 70px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.06) inset;
+  font-family:var(--sans);
+  opacity:0;transform:translateY(-6px) scale(.985);transform-origin:top left;
+  transition:opacity .16s var(--ease),transform .2s var(--ease);
+}
+.tmpick-panel[data-side="top"]{transform:translateY(6px) scale(.985);transform-origin:bottom left}
+.tmpick-panel.is-open{opacity:1;transform:none}
+.tmpick-panel:not(:popover-open):not(.tmpick-panel--fallback){display:none}
+.tmpick-panel--fallback{z-index:1000}
+.tmpick-panel--fallback[hidden]{display:none!important}
+.tmpick-panel:focus{outline:none}
+
+.tmpick-head{flex:0 0 auto;padding:10px;border-bottom:1px solid var(--line);background:inherit;touch-action:none}
+.tmpick-search{position:relative;display:block}
+.tmpick-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);display:inline-flex;color:var(--sub);pointer-events:none}
+.tmpick-panel .tmpick-search-input{
+  width:100%;box-sizing:border-box;margin:0;padding:10px 12px 10px 35px;
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg-raise);color:var(--text);
+  font-size:14px;transition:border-color .15s var(--ease),background .15s var(--ease);
+}
+.tmpick-panel .tmpick-search-input::placeholder{color:#8a8a97}
+.tmpick-panel .tmpick-search-input:focus{border-color:var(--accent-line);background:#1c1c24;outline:none}
+.tmpick-panel .tmpick-search-input:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px;border-radius:var(--radius-sm)}
+
+.tmpick-list{
+  --scrollbar-thumb:rgba(169,156,255,.5);
+  --scrollbar-track:transparent;
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:0 6px 6px;scroll-padding:34px 0 6px;
+  scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track);
+}
+.tmpick-list:focus{outline:none}
+@supports not (scrollbar-color:auto){
+  .tmpick-list{scrollbar-width:auto}
+  .tmpick-list::-webkit-scrollbar{width:10px}
+  .tmpick-list::-webkit-scrollbar-track{background:var(--scrollbar-track)}
+  .tmpick-list::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:999px;border:3px solid #17171d}
+}
+
+.tmpick-group + .tmpick-group{margin-top:4px;border-top:1px solid var(--line)}
+.tmpick-group-label{
+  position:sticky;top:0;z-index:1;margin:0 -6px;padding:11px 16px 6px;
+  background:#17171d;color:var(--sub);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+}
+
+.tmpick-opt{
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:7px 10px;border-radius:var(--radius-sm);
+  cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:background .12s var(--ease),box-shadow .12s var(--ease);
+}
+/* 2,500 towns: let the browser skip layout/paint of rows that are off screen */
+.tmcity-panel .tmpick-opt{content-visibility:auto;contain-intrinsic-size:auto 50px}
+.tmpick-opt-text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.tmpick-opt-name{font-size:14px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmpick-opt-sub{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmpick-opt-code{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tmpick-opt-check{flex:0 0 16px;display:inline-flex;color:var(--accent-2);opacity:0}
+.tmpick-opt mark{background:rgba(124,108,240,.32);color:inherit;border-radius:3px;padding:0 1px}
+.tmpick-opt.is-active{background:rgba(255,255,255,.07)}
+.tmpick-opt[aria-selected="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.tmpick-opt[aria-selected="true"].is-active{background:rgba(124,108,240,.2)}
+.tmpick-opt[aria-selected="true"] .tmpick-opt-code{color:var(--accent-2)}
+.tmpick-opt[aria-selected="true"] .tmpick-opt-check{opacity:1}
+.tmpick-opt:active{background:rgba(255,255,255,.1)}
+
+.tmpick-note{padding:10px 12px 6px;font-size:12px;color:var(--sub);text-align:center}
+.tmpick-empty{display:grid;gap:4px;padding:26px 18px 30px;text-align:center;color:var(--muted);font-size:13px}
+.tmpick-empty strong{color:var(--text);font-size:14px}
+
+@media (hover:hover) and (pointer:fine){
+  .tmphone-trigger:hover,.tmcity-toggle:hover{background:rgba(255,255,255,.05)}
+  .tmphone-trigger:hover .tmpick-chevron,.tmcity-toggle:hover .tmpick-chevron{color:var(--text)}
+}
+@media (max-width:640px){
+  .tmpick-opt{min-height:50px;padding:8px 10px}
+  .tmpick-panel .tmpick-search-input{font-size:16px} /* 16px+ stops iOS zooming into the field */
+  .field .tmpick-control input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tmpick-panel,.tmpick-panel[data-side="top"]{transform:none;transition:opacity .01s linear}
+  .tmpick-chevron,.tmpick-opt,.tmpick-control{transition:none}
+}
+@media (forced-colors:active){
+  .tmpick-opt.is-active{outline:1px dashed CanvasText}
+  .tmpick-opt[aria-selected="true"]{outline:2px solid Highlight}
+  .tmpick-opt-check{opacity:1;visibility:hidden}
+  .tmpick-opt[aria-selected="true"] .tmpick-opt-check{visibility:visible}
+}
