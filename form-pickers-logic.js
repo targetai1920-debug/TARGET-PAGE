@@ -219,6 +219,28 @@
     return null;
   }
 
+  // ------------------------------------------------------------------ website / Instagram link
+  // Optional field. Only real web links: "www.Shop.nl" → "https://www.shop.nl", "instagram.com/shop" →
+  // "https://instagram.com/shop". "@shop", plain words, e-mail addresses and other schemes are refused.
+  // The Render server applies the same rules.
+  var URL_MAX = 300;
+  function checkUrl(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { valid: true, url: '' };
+    if (/^@[\w.]+$/.test(s)) return { valid: false, error: 'handle' };
+    if (/\s/.test(s) || s.length > URL_MAX) return { valid: false, error: 'invalid' };
+    if (/^\/\//.test(s)) s = 'https:' + s;
+    else if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^[^:/]+:\d/.test(s)) s = 'https://' + s;
+    var u;
+    try { u = new URL(s); } catch (e) { return { valid: false, error: 'invalid' }; }
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return { valid: false, error: 'invalid' };
+    var host = u.hostname.toLowerCase().replace(/\.$/, ''), labels = host.split('.');
+    if (labels.length < 2 || !labels.every(function (l) { return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l); })) return { valid: false, error: 'invalid' };
+    if (!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels[labels.length - 1])) return { valid: false, error: 'invalid' };
+    var rest = u.pathname === '/' && !u.search && !u.hash ? '' : u.pathname + u.search + u.hash;
+    return { valid: true, url: u.protocol + '//' + host + (u.port ? ':' + u.port : '') + rest };
+  }
+
   // ------------------------------------------------------------------ Dutch places
   var placeList = null;
   function places() {
@@ -266,6 +288,6 @@
     checkPhone: checkPhone, leadingCallingCode: leadingCallingCode, formatPartial: formatPartial, maxDigits: maxDigits,
     example: example, callingCode: function (iso) { return L.getCountryCallingCode(iso); },
     places: places, searchPlaces: searchPlaces, matchPlace: matchPlace,
-    placesSource: PLACES.source
+    placesSource: PLACES.source, checkUrl: checkUrl
   };
 });

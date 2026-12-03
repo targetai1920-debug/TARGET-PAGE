@@ -160,3 +160,27 @@ test('sorting follows Dutch conventions', () => {
   const nl = T.countries('nl').map(c => c.iso);
   assert.ok(nl.indexOf('BE') < nl.indexOf('DE'), 'België before Duitsland');
 });
+
+// ------------------------------------------------------------------ website / Instagram link
+test('website / Instagram: only real web links, written out in full; empty is allowed (optional field)', () => {
+  const ok = {
+    '': '', '   ': '', 'www.Shop.nl': 'https://www.shop.nl', 'shop.nl': 'https://shop.nl', 'https://www.shop.nl/': 'https://www.shop.nl',
+    'http://shop.nl': 'http://shop.nl', 'instagram.com/shop': 'https://instagram.com/shop', '//shop.nl': 'https://shop.nl',
+    'https://www.instagram.com/shop/?hl=nl': 'https://www.instagram.com/shop/?hl=nl', 'HTTPS://Shop.NL/Menu': 'https://shop.nl/Menu',
+    'facebook.com/shop.amsterdam': 'https://facebook.com/shop.amsterdam', 'shop.nl:8080/x': 'https://shop.nl:8080/x', 'www.shop.nl.': 'https://www.shop.nl'
+  };
+  for (const [input, url] of Object.entries(ok)) {
+    const r = T.checkUrl(input);
+    assert.equal(r.valid, true, `${input} → ${JSON.stringify(r)}`);
+    assert.equal(r.url, url, input);
+  }
+  const bad = [['@shop', 'handle'], ['@shop.nl', 'handle'], ['shop', 'invalid'], ['shop .nl', 'invalid'], ['javascript:alert(1)', 'invalid'],
+    ['mailto:a@b.nl', 'invalid'], ['a@b.nl', 'invalid'], ['ftp://shop.nl', 'invalid'], ['htps://shop.nl', 'invalid'],
+    ['https://user:pw@shop.nl', 'invalid'], ['https://1.2.3.4', 'invalid'], ['https://-shop.nl', 'invalid'], ['https://shop', 'invalid'],
+    ['Instagram: @shop', 'invalid'], ['x'.repeat(301) + '.nl', 'invalid']];
+  for (const [input, error] of bad) {
+    const r = T.checkUrl(input);
+    assert.equal(r.valid, false, input);
+    assert.equal(r.error, error, `${input} → ${r.error}`);
+  }
+});

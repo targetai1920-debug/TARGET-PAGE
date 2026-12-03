@@ -60,6 +60,10 @@
 }
 .tmcity-toggle:active{background:rgba(255,255,255,.06)}
 
+/* ---------- website / Instagram link ---------- */
+.field input.tmurl-input.is-invalid{border-color:rgba(255,146,172,.6)}
+.field input.tmurl-input.is-invalid:focus{box-shadow:0 0 0 3px rgba(255,146,172,.12)}
+
 /* ---------- panel (top layer via Popover API; fixed fallback otherwise) ---------- */
 .tmpick-panel{
   position:fixed;inset:auto;margin:0;padding:0;box-sizing:border-box;

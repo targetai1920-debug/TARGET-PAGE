@@ -54,7 +54,7 @@
           <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="6 12345678" data-phone-intl data-default-country="NL"></div>
           <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod" required><option value="">Choose one</option><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>
           <div class="field"><label for="businessType">Business type</label><input id="businessType" name="businessType" required placeholder="e.g. Barber shop"></div>
-          <div class="field"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" inputmode="url" placeholder="https://... or @business"></div>
+          <div class="field"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://..." data-url-field></div>
           <div class="field"><label for="locations">Number of locations</label><input id="locations" name="locations" type="number" min="1" inputmode="numeric" value="1" required></div>
         </div>
       </section>
@@ -147,6 +147,7 @@
     const defaultNote=submissionNote.innerHTML;
     const phoneField=window.TMPhoneField?TMPhoneField.enhance(q('#phone')):null;
     const cityField=window.TMCityField?TMCityField.enhance(q('#city')):null;
+    const websiteField=window.TMUrlField?TMUrlField.enhance(q('#website')):null;
     let submitting=false;
 
     const SUBMIT_ERRORS={
@@ -155,6 +156,7 @@
       too_many_requests:'Too many attempts in a short time. Please wait a few minutes and try again. Your details are still filled in.',
       invalid_phone:'Please check your phone number and try again.',
       invalid_email:'Please check your work email address and try again.',
+      invalid_website:'Please check the website or Instagram link and try again.',
       missing_required_fields:'Some required details are missing. Please check the form and try again.',
       fallback:'We could not register your application right now. Your details are still filled in. Please try again in a moment or contact us directly.'
     };
@@ -169,6 +171,7 @@
       if(submitting)return;                       // double click / double Enter: one request only
       if(phoneField)phoneField.validate({show:true});
       if(cityField)cityField.validate({show:true});
+      if(websiteField)websiteField.validate({show:true});
       if(!appForm.reportValidity())return;
 
       const objectives=qa('input[name="objectives"]:checked',appForm).map(x=>x.value);
@@ -181,6 +184,7 @@
       payload.requestId=APPLICATION_REQUEST_ID;
       if(phoneField)payload.phone=phoneField.value;  // E.164, e.g. +31612345678 or +32470123456
       if(cityField)payload.city=cityField.value;     // official Dutch place name (BAG), e.g. 's-Gravenhage
+      if(websiteField)payload.website=websiteField.value;  // full link, e.g. https://instagram.com/yourbusiness, or ''
 
       submitting=true;
       submitBtn.disabled=true;
@@ -220,6 +224,7 @@
         const code=err&&err.code||'fallback';
         showNote(SUBMIT_ERRORS[code]||SUBMIT_ERRORS.fallback,true);
         if(code==='invalid_phone'&&phoneField)phoneField.showServerError();
+        if(code==='invalid_website'&&websiteField)websiteField.showServerError();
       }finally{
         clearTimeout(slowTimer);
         if(!registered){

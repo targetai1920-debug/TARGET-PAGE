@@ -16,6 +16,9 @@ The Monitor application form has two pickers (`form-pickers.js`, `form-pickers.c
   sent to the backend in E.164 (`+31612345678`, `+32470123456`). The Render backend checks it again.
 - **City**: a searchable list of all 2,502 official Dutch places (woonplaatsen). Common names work too
   (`Den Haag`, `Den Bosch`); the value sent is the official name (`'s-Gravenhage`, `'s-Hertogenbosch`).
+- **Website or Instagram** (optional): only real web links are accepted (`www.shop.nl`,
+  `instagram.com/shop`); the link is sent written out in full (`https://www.shop.nl`). `@handles`,
+  e-mail addresses and plain text are refused, also by the backend.
 
 Files:
 
