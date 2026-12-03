@@ -133,6 +133,7 @@
     this.active = -1;
     this.touched = false;
     this.serverError = false;
+    this.sub = false;      // true once the input holds only the part after a known prefix (which may start with 0)
     this.build();
     this.bind();
     this.applySelection('6', null, { silent: true });
@@ -502,6 +503,7 @@
     this.applySelection(row.entry.code, row.place, { announce: 'selected' });
     this.close(false, this.input);
     this.applyFull(this.input.value, { silent: true, keepPending: true });
+    this.sub = true;
     this.update();
   };
 
@@ -526,15 +528,33 @@
   // Full interpretation (paste, autofill, blur, picker change): may switch the prefix and reformat.
   PhoneField.prototype.applyFull = function (raw, opts) {
     opts = opts || {};
-    var a = NL.analyze(raw, this.code);
+    var a = this.interpret(raw);
     if (a.code && (a.explicitPrefix || a.code === this.code) && !a.badChars) {
       if (a.code !== this.code) this.applySelection(a.code, null, { announce: 'recognized', silent: opts.silent });
       this.setValue(NL.formatSubscriber(a.code, a.subscriber), true);
+      this.sub = true;
     } else if (!a.empty) {
       this.setValue(a.raw, true);
     } else {
       this.setValue('', true);
+      this.sub = false;
     }
+  };
+
+  // Once the prefix is known (recognised or picked), the input holds the part after it, and that part may itself
+  // start with 0 (e.g. 088 0123456). A leading 0 is then read as the trunk prefix only if that is the one valid reading
+  // ("06 12345678" typed after picking 088), or once the digits are too many for the subscriber part. The same goes
+  // for 00: "000 0000" after 085 is a subscriber number, "0031 6 12345678" is the international prefix.
+  PhoneField.prototype.interpret = function (raw) {
+    var a = NL.analyze(raw, this.code);
+    if (!this.sub || a.empty || a.badChars || a.raw.indexOf('+') !== -1) return a;
+    var digits = a.raw.replace(/\D/g, '');
+    if (digits.charAt(0) !== '0') return a;
+    var s = { raw: a.raw, empty: false, badChars: false, foreign: false, international: false, explicitPrefix: false,
+      pending: false, nsn: this.code + digits, code: this.code, subscriber: digits, prefixStatus: 'match' };
+    var subValid = NL.validate(s).valid;
+    if (NL.validate(a).valid && !subValid) return a;
+    return subValid || digits.length <= NL.subscriberLength(this.code) ? s : a;
   };
 
   PhoneField.prototype.setValue = function (v, caretEnd, caretDigits) {
@@ -559,8 +579,9 @@
     if (bulk) { this.applyFull(raw); this.touched = this.touched || !!raw.trim(); this.update(); return; }
 
     var cleaned = raw.trim();
-    var a = NL.analyze(raw, this.code);
+    var a = this.interpret(raw);
     var isDelete = e && /^delete/.test(e.inputType || '');
+    if (raw === '') this.sub = false;   // cleared by the person: a new leading 0 is the trunk prefix again
     if (a.badChars || a.foreign || a.empty) { this.update(); return; }
 
     // "316…" typed digit by digit is either 0316 (Zevenaar) or the country code 31 + 6…: decide at 11 digits or on blur
@@ -570,6 +591,7 @@
       if (a.code) {
         if (a.code !== this.code) this.applySelection(a.code, null, { announce: 'recognized' });
         this.setValue(NL.formatSubscriber(a.code, a.subscriber), true);
+        this.sub = true;
       }
       this.update();               // still typing the prefix ("+3", "00", "01"…): leave it as typed
       return;
@@ -583,10 +605,15 @@
     var digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
     var atEnd = caret >= raw.length;
     this.setValue(NL.formatSubscriber(this.code, digits), atEnd, Math.min(digitsBefore, digits.length));
+    this.sub = true;
     this.update();
   };
 
-  PhoneField.prototype.result = function () { return NL.normalize(this.input.value, this.code); };
+  PhoneField.prototype.result = function () {
+    var a = this.interpret(this.input.value), v = NL.validate(a);
+    v.analysis = a;
+    return v;
+  };
 
   PhoneField.prototype.message = function (v) {
     var t = this.t, p = v.params || {};
