@@ -7,6 +7,7 @@
   <meta name="description" content="Apply for Target Media Analytics Monitor so we can review whether your location is a suitable fit.">
   <title>Apply for Monitor — Target Media Analytics</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="phone-field.css">
   <style>
     /* page-specific: apply.html */
     .hero{padding:126px 0 34px}
@@ -50,7 +51,7 @@
           <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" autocomplete="name" required placeholder="e.g. Alex de Vries"></div>
           <div class="field"><label for="businessName">Business name</label><input id="businessName" name="businessName" autocomplete="organization" required placeholder="e.g. Northside Barbers"></div>
           <div class="field"><label for="workEmail">Work email</label><input id="workEmail" name="workEmail" type="email" autocomplete="email" required placeholder="name@business.nl"></div>
-          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="+31 ..."></div>
+          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+31 6 12345678" data-phone-nl></div>
           <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod" required><option value="">Choose one</option><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>
           <div class="field"><label for="businessType">Business type</label><input id="businessType" name="businessType" required placeholder="e.g. Barber shop"></div>
           <div class="field"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" inputmode="url" placeholder="https://... or @business"></div>
@@ -92,7 +93,7 @@
       <section class="form-section">
         <label class="ack"><input id="priceAck" name="priceAck" type="checkbox" required><span>I understand Monitor costs <strong>€437 per location per quarter, excluding VAT</strong> and standard installation and initial configuration are included.</span></label>
         <label class="ack"><input id="privacyAck" name="privacyAck" type="checkbox" required><span>I have read the <a href="privacy-policy.html">Privacy Policy</a> and understand how my application details will be used.</span></label>
-        <div class="submission-note" id="submissionNote">Your application will be sent securely to Target Media Analytics for review. See our <a href="privacy-policy.html">Privacy Policy</a> for how we handle your application data.</div>
+        <div class="submission-note" id="submissionNote" role="status" aria-live="polite">Your application will be sent securely to Target Media Analytics for review. See our <a href="privacy-policy.html">Privacy Policy</a> for how we handle your application data.</div>
         <button class="btn btn-primary submit-application" type="submit">Submit Monitor application</button>
       </section>
     </form>
@@ -124,19 +125,47 @@
 
   <footer><div class="wrap footer-links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></div></footer>
 
+  <script src="phone-nl-data.js"></script>
+  <script src="phone-nl.js"></script>
+  <script src="phone-field.js"></script>
   <script>
     const q=(s,r=document)=>r.querySelector(s);
     const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
 
     const APPLICATION_ENDPOINT='https://target-media.onrender.com/api/applications';
+    // One id per filled-in application: a retry after an error re-sends the same id, so the
+    // backend can recognise it instead of registering the application twice.
     const APPLICATION_REQUEST_ID=(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():'web-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+    const REQUEST_TIMEOUT_MS=90000;   // Render may need up to a minute to wake up
 
     const appForm=q('#monitorApplication');
     const appSuccess=q('#applicationSuccess');
     const submissionNote=q('#submissionNote');
+    const submitBtn=q('.submit-application',appForm);
+    const submitLabel=submitBtn.textContent;
+    const defaultNote=submissionNote.innerHTML;
+    const phoneField=window.TMPhoneField?TMPhoneField.enhance(q('#phone')):null;
+    let submitting=false;
+
+    const SUBMIT_ERRORS={
+      network:'We could not reach our server. Please check your internet connection and try again. Your details are still filled in.',
+      timeout:'Our server did not respond in time. Please try again in a moment. Your details are still filled in.',
+      too_many_requests:'Too many attempts in a short time. Please wait a few minutes and try again. Your details are still filled in.',
+      invalid_phone:'Please check your phone number and try again.',
+      invalid_email:'Please check your work email address and try again.',
+      missing_required_fields:'Some required details are missing. Please check the form and try again.',
+      fallback:'We could not register your application right now. Your details are still filled in. Please try again in a moment or contact us directly.'
+    };
+    function showNote(text,warning){
+      submissionNote.textContent=text;
+      submissionNote.classList.toggle('warning',!!warning);
+    }
+    function submitError(code){const e=new Error(code);e.code=code;return e;}
 
     appForm.addEventListener('submit',async e=>{
       e.preventDefault();
+      if(submitting)return;                       // double click / double Enter: one request only
+      if(phoneField)phoneField.validate({show:true});
       if(!appForm.reportValidity())return;
 
       const objectives=qa('input[name="objectives"]:checked',appForm).map(x=>x.value);
@@ -147,28 +176,54 @@
       payload.pricePerQuarter=437;
       payload.installationFee=0;
       payload.requestId=APPLICATION_REQUEST_ID;
+      if(phoneField)payload.phone=phoneField.value;  // E.164, e.g. +31612345678
 
-      const submitBtn=q('.submit-application',appForm);
+      submitting=true;
       submitBtn.disabled=true;
+      submitBtn.setAttribute('aria-busy','true');
       submitBtn.textContent='Submitting…';
+      submissionNote.classList.remove('warning');
+      submissionNote.innerHTML=defaultNote;
+      const slowTimer=setTimeout(()=>showNote('Still sending. Our server can take up to a minute to respond, please keep this page open.'),8000);
+      let registered=false;
 
       try{
-        const response=await fetch(APPLICATION_ENDPOINT,{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify(payload)
-        });
-        const data=await response.json().catch(()=>({}));
-        if(!response.ok||data.ok!==true)throw new Error(data.error||'submit');
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+        let response;
+        try{
+          response=await fetch(APPLICATION_ENDPOINT,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload),
+            signal:controller.signal
+          });
+        }catch(err){
+          throw submitError(err&&err.name==='AbortError'?'timeout':'network');
+        }finally{
+          clearTimeout(timeout);
+        }
+        const data=await response.json().catch(()=>null);
+        // Only a 2xx with {ok:true} means the backend confirmed the application was stored.
+        if(!response.ok||!data||data.ok!==true){
+          throw submitError(data&&typeof data.error==='string'?data.error:'fallback');
+        }
+        registered=true;
         appForm.hidden=true;
         appSuccess.hidden=false;
         appSuccess.focus();
       }catch(err){
-        submissionNote.textContent='We could not submit the application. Please try again or contact us directly.';
-        submissionNote.classList.add('warning');
+        const code=err&&err.code||'fallback';
+        showNote(SUBMIT_ERRORS[code]||SUBMIT_ERRORS.fallback,true);
+        if(code==='invalid_phone'&&phoneField)phoneField.showServerError();
       }finally{
-        submitBtn.disabled=false;
-        submitBtn.textContent='Submit Monitor application';
+        clearTimeout(slowTimer);
+        if(!registered){
+          submitting=false;
+          submitBtn.disabled=false;
+          submitBtn.removeAttribute('aria-busy');
+          submitBtn.textContent=submitLabel;
+        }
       }
     });
   </script>
