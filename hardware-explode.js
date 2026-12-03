@@ -17,6 +17,8 @@
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saveData=!!(navigator.connection&&navigator.connection.saveData);
   var still=reduce||saveData; // posters only, no video downloads
+  // Phones/small tablets get a lighter clip set sized for how big parts render there.
+  var SET=Math.min(screen.width,innerWidth)<=600?'m/':''; // tablets keep full quality
 
   // ax,ay: spot on the board image (0..1). dx,dy: exploded offset (viewport-min units).
   var P=[
@@ -31,11 +33,15 @@
   function el(tag,cls,parent){var e=document.createElement(tag);e.className=cls;(parent||stage).appendChild(e);return e;}
   function media(cls,name){
     var e;
-    if(still){e=el('img',cls);e.alt='';e.src=BASE+name+'.jpg';return e;}
+    if(still){e=el('img',cls);e.alt='';e.src=BASE+SET+name+'.jpg';return e;}
     e=el('video',cls);e.muted=true;e.playsInline=true;e.setAttribute('playsinline','');e.preload='auto';
-    e.poster=BASE+name+'.jpg';e.src=BASE+name+'.mp4';
+    e.poster=BASE+SET+name+'.jpg';e.src=BASE+SET+name+'.mp4';
     e._want=-1;e._have=-1;
     e.addEventListener('seeked',function(){if(e._want!==e._have)seekTo(e,e._want);});
+    // iOS Safari only buffers a video after it has played once: prime it muted, then pause.
+    e.addEventListener('loadedmetadata',function(){
+      var pr=e.play(); if(pr&&pr.then)pr.then(function(){e.pause();e._have=-1;lastP=-1;}).catch(function(){});
+    },{once:true});
     return e;
   }
   function seekTo(v,fr){
@@ -57,7 +63,7 @@
   var scanL=el('div','hx-scan');
   var board=media('hx-board','board');
   var parts=P.map(function(c,i){return media('hx-part','p'+i);});
-  var cam=el('img','hx-cam'); cam.alt=''; cam.src=BASE+'cam.jpg';
+  var cam=el('img','hx-cam'); cam.alt=''; cam.src=BASE+'cam.jpg';cam.decoding='async';
   var lens=el('div','hx-lens');
 
   function clamp(x){return x<0?0:x>1?1:x;}
@@ -66,10 +72,15 @@
   // ---- layout (only on load/resize) ----
   var L={};
   function layout(){
-    var W=innerWidth,H=innerHeight,mob=W<=900;
-    L.W=W;L.H=H;L.mob=mob;L.mn=Math.min(W,H);
-    L.cx=mob?W*.5:W*.62; L.cy=H*.52;
-    L.bw=mob?W*.9:Math.min(W*.5,H*1.6); L.bh=L.bw*9/16; L.pw=L.bw*.26; L.cw=L.pw*1.55;
+    var W=innerWidth,H=innerHeight,mob=W<=900, port=mob&&H>W;
+    L.W=W;L.H=H;L.mob=mob;L.port=port;L.mn=Math.min(W,H);
+    if(port){ // phone held upright: explode vertically, keep every part on screen
+      L.cx=W*.5; L.cy=H*.56;
+      L.bw=Math.min(W*.92,H*.55*16/9); L.bh=L.bw*9/16; L.pw=L.bw*.30; L.cw=W*.26;
+    }else{
+      L.cx=mob?W*.5:W*.62; L.cy=H*.52;
+      L.bw=mob?W*.9:Math.min(W*.5,H*1.6); L.bh=L.bw*9/16; L.pw=L.bw*.26; L.cw=L.pw*1.55;
+    }
     L.N=Math.max(2,Math.round(document.documentElement.scrollHeight/H/2));
     L.ringBase=[0,1,2].map(function(r){return L.mn*(.35+.45*r)*.9;});
     board.style.width=L.bw+'px';board.style.height=L.bh+'px';
@@ -95,8 +106,16 @@
     var amp=L.mn*(L.mob?.6:.72);
     for(var i=0;i<P.length;i++){
       var c=P[i], v=parts[i];
-      var x=cx+(c.ax-.5)*bw+c.dx*amp*e, y=cy+(c.ay-.5)*bh+c.dy*amp*e;
-      var sc=(.55+(c.s-.55)*e)*(1+.6*e);
+      var x,y,sc=(.55+(c.s-.55)*e)*(1+.6*e);
+      if(L.port){
+        sc*=.8;
+        var half=pw*sc/2, W=L.W, H=L.H;
+        x=cx+(c.ax-.5)*bw+(c.dx/.62)*W*.34*e; y=cy+(c.ay-.5)*bh+(c.dy/.52)*H*.30*e;
+        x=Math.max(half+6,Math.min(W-half-6,x));
+        y=Math.max((x>W*.55?H*.3:H*.1)+half,Math.min(H-half-6,y)); // keep clear of the camera corner
+      }else{
+        x=cx+(c.ax-.5)*bw+c.dx*amp*e; y=cy+(c.ay-.5)*bh+c.dy*amp*e;
+      }
       v.style.transform='translate3d('+(x-pw/2)+'px,'+(y-pw/2)+'px,0) scale('+sc+')';
       v.style.opacity=.35+.65*e;
       var dx=x-cx, dy=y-cy;
@@ -109,7 +128,7 @@
 
   // ---- camera scan (time-driven, transforms only) ----
   function camera(now){
-    var cw=L.cw, camX=L.W*(L.mob?.8:.88), camY=L.H*(L.mob?.15:.2)+Math.sin(now/1400)*4;
+    var cw=L.cw, camX=L.W*(L.port?.82:L.mob?.8:.88), camY=L.H*(L.port?.17:L.mob?.15:.2)+Math.sin(now/1400)*4;
     cam.style.transform='translate3d('+(camX-cw/2)+'px,'+(camY-cw/2)+'px,0) scaleX(-1)';
     var lx=camX-.20*cw, ly=camY-.05*cw;
     var tx=L.cx+Math.sin(now/1100)*L.bw*.3, ty=L.cy+Math.cos(now/1700)*L.bh*.18;
