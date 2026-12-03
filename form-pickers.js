@@ -186,6 +186,16 @@
     return frag;
   }
 
+  // An error that appears when the user leaves a field is announced politely, a moment later, so it does not
+  // talk over the next field. After a failed submit the browser focuses the field and reads it via aria-describedby.
+  function announceError(field, msg, show) {
+    clearTimeout(field.announceTimer);
+    if (show && msg !== field.announced && document.activeElement !== field.input) {
+      field.announceTimer = setTimeout(function () { field.live.textContent = msg; }, 500);
+    }
+    field.announced = show ? msg : '';
+  }
+
   // ------------------------------------------------------------------ shared popup + option list
   var openPopup = null;
   var uid = 0;
@@ -680,6 +690,7 @@
     input.setAttribute('aria-invalid', showError ? 'true' : 'false');
     hint.classList.toggle('is-error', showError);
     hint.classList.toggle('is-valid', r.valid && !this.serverError);
+    announceError(this, msg, showError);
     var c = this.country;
     if (showError) hint.textContent = msg;
     else if (r.valid) hint.textContent = '✓ +' + c.code + ' ' + r.remainder + ' · ' + c.name;
@@ -879,6 +890,7 @@
     this.hint.hidden = !showError;
     this.hint.textContent = showError ? msg : '';
     this.hint.classList.toggle('is-error', showError);
+    announceError(this, msg, showError);
     return !error;
   };
 
