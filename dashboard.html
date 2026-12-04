@@ -25,6 +25,50 @@
     .access-card .btn{width:100%;margin-top:18px}
     .access-foot{margin:16px 0 0;color:var(--sub);font-size:11.5px;line-height:1.6}
     .access-error{margin-top:12px;color:#ff9ab0;font-size:12px;line-height:1.5}
+    .access-notice{margin:16px 0 0;padding:12px 14px;border:1px solid rgba(127,227,189,.28);border-radius:var(--radius-sm);background:rgba(127,227,189,.06);color:var(--text);font-size:12.5px;line-height:1.6}
+    .access-fields input.code-input{font-family:var(--mono);font-size:17px;letter-spacing:.08em;text-transform:uppercase}
+    .access-fields input.code-input::placeholder{text-transform:none;letter-spacing:.04em}
+    .link-button{border:0;padding:0;background:none;color:var(--accent-2);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .lost-code{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+    .lost-code .btn{margin-top:12px}
+    .lost-status{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+
+    /* account status (before the dashboard opens) */
+    .account-view{width:min(760px,calc(100% - 40px));margin:auto}
+    .account-card{border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--surface);padding:clamp(22px,4vw,38px);box-shadow:var(--shadow)}
+    .account-card h1{font-size:clamp(30px,4.6vw,46px);line-height:1.04;letter-spacing:-.035em;margin:16px 0 14px}
+    .account-card h1:focus{outline:none}
+    .account-card > p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.7}
+    .account-business{display:block;color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:18px}
+    .account-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 0;padding:0;counter-reset:step}
+    .account-steps li{counter-increment:step;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);font-size:12px;font-weight:700}
+    .account-steps li::before{content:counter(step) ". "}
+    .account-steps li.done{color:var(--good);border-color:rgba(127,227,189,.28);background:rgba(127,227,189,.05)}
+    .account-steps li[aria-current="step"]{color:var(--text);border-color:var(--accent-line);background:var(--accent-soft)}
+    .account-pay{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:26px;padding:20px;border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft)}
+    .account-pay b{display:block;font-family:var(--mono);font-size:30px;letter-spacing:-.03em}
+    .account-pay span{display:block;color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:4px}
+    .account-pay .btn{white-space:nowrap}
+    .account-fine{margin:12px 0 0;color:var(--sub);font-size:11.5px;line-height:1.6}
+    .account-status{min-height:1.6em;margin:14px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+    .account-status.warning{color:#ff9ab0}
+    .account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+    /* plan strip above the metrics */
+    .plan-strip{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);padding:16px 18px;margin-bottom:22px}
+    .plan-strip strong{display:block;font-size:14px}
+    .plan-strip span{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:3px}
+    .plan-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .plan-actions .btn{white-space:nowrap}
+    .plan-message{grid-column:1 / -1;margin:0;color:var(--good);font-size:12.5px}
+    .plan-message:empty{display:none}
+    .plan-message.warning{color:#ff9ab0}
+    @media(max-width:700px){
+      .account-steps{grid-template-columns:1fr 1fr}
+      .account-pay,.plan-strip{grid-template-columns:1fr}
+      .account-pay .btn,.plan-actions .btn{width:100%}
+      .plan-actions{justify-content:flex-start}
+    }
 
     .client-app{width:min(1240px,calc(100% - 40px));margin:auto}
     .client-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
@@ -232,34 +276,80 @@
         <span class="kicker"><i class="proof-dot" aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:var(--accent-2);display:inline-block"></i> Client access</span>
         <h1>See your storefront metrics, <span class="gradient-text">clearly and confidently.</span></h1>
         <p>Monitor turns storefront activity into a simple view of traffic, attention, stopping behavior and how those patterns change over time.</p>
-        <div class="dashboard-note"><strong>Experimental access.</strong> Monitor reads authorized aggregate metrics through the Target Media backend. The temporary test account is not production authentication.</div>
+        <div class="dashboard-note"><strong>One code, one account.</strong> Sign in with the personal access code you received when you applied. Before your Monitor is active, this page shows where your application stands; after payment and installation, it shows your metrics.</div>
       </section>
 
       <section class="access-card" aria-labelledby="access-title">
         <div class="access-head">
-          <b id="access-title">Your dashboard</b>
-          <span class="status-pill status-pill--roadmap">Test access</span>
+          <b id="access-title">Your account</b>
+          <span class="status-pill status-pill--available">Access code</span>
         </div>
         <form id="dashboardLogin" novalidate>
-          <div class="access-fields" aria-describedby="access-status">
-            <label>Username
-              <input id="dashboardUser" name="dashboardUser" type="text" autocomplete="username" placeholder="Your login" required />
-            </label>
-            <label>Password
-              <input id="dashboardPassword" name="dashboardPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <div class="access-fields">
+            <label>Personal access code
+              <input class="code-input" id="accessCode" name="accessCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="e.g. TM-AB12-CD34" required aria-describedby="access-status loginError" />
             </label>
           </div>
-          <button class="btn btn-primary" type="submit">Sign in</button>
+          <button class="btn btn-primary" type="submit" id="signInButton">Sign in</button>
           <p class="access-error" id="loginError" role="alert" hidden></p>
-          <p class="access-foot" id="access-status">Use the temporary Target Media test account for this development phase.</p>
+          <p class="access-notice" id="loginNotice" role="status" hidden></p>
+          <p class="access-foot" id="access-status">You received this code on screen and by email when you applied. Lost it? <button class="link-button" id="lostCodeToggle" type="button" aria-expanded="false" aria-controls="lostCodeForm">Email it to me</button></p>
+        </form>
+        <form class="lost-code" id="lostCodeForm" novalidate hidden>
+          <div class="access-fields">
+            <label>Email address you applied with
+              <input id="lostEmail" name="lostEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="254" placeholder="you@yourbusiness.nl" required />
+            </label>
+          </div>
+          <button class="btn" type="submit" id="lostCodeButton">Email me my code</button>
+          <p class="lost-status" id="lostStatus" role="status" aria-live="polite"></p>
         </form>
       </section>
     </div>
 
+    <section class="account-view" id="accountView" hidden aria-labelledby="accountTitle">
+      <div class="account-card">
+        <span class="status-pill" id="accountPill">Your account</span>
+        <h1 id="accountTitle" tabindex="-1">Loading your account…</h1>
+        <p id="accountMessage"></p>
+        <strong class="account-business" id="accountBusiness"></strong>
+        <ol class="account-steps" id="accountSteps" aria-label="Your progress">
+          <li data-step="applied">Applied</li>
+          <li data-step="approved">Approved</li>
+          <li data-step="paid">Paid</li>
+          <li data-step="installed">Installed</li>
+        </ol>
+        <div class="account-pay" id="accountPay" hidden>
+          <div>
+            <b id="accountPrice">€437</b>
+            <span id="accountPlan">Monitor plan · 3 months · standard installation included</span>
+          </div>
+          <button class="btn btn-primary" type="button" id="payButton">Pay securely</button>
+        </div>
+        <p class="account-fine" id="accountFine" hidden>You will continue on Stripe's secure payment page. We never see your card details.</p>
+        <p class="account-status" id="accountStatus" role="status" aria-live="polite"></p>
+        <div class="account-actions">
+          <button class="btn btn-ghost" type="button" id="accountRefresh">Refresh status</button>
+        </div>
+      </div>
+    </section>
+
     <section class="client-app" id="clientApp" hidden aria-label="Monitor client dashboard">
+      <section class="plan-strip" id="planStrip" aria-label="Your Monitor plan">
+        <div>
+          <strong id="planBusiness">Your Monitor plan</strong>
+          <span id="planPaidUntil"></span>
+          <span id="planInstallation"></span>
+        </div>
+        <div class="plan-actions">
+          <a class="btn btn-primary" id="planSchedule" href="schedule.html" hidden>Choose installation date</a>
+          <button class="btn" type="button" id="planRenew" hidden>Renew 3 months</button>
+        </div>
+        <p class="plan-message" id="planMessage" role="status" aria-live="polite"></p>
+      </section>
       <div class="client-top">
         <div class="client-title">
-          <small><i aria-hidden="true"></i> Monitor dashboard · <span id="monitorViewLabel">Test view</span></small>
+          <small><i aria-hidden="true"></i> Monitor dashboard · <span id="monitorViewLabel">Your location</span></small>
           <h1>Your storefront metrics.</h1>
           <p id="monitorLocation">Loading authorized location metrics…</p>
         </div>
@@ -494,10 +584,11 @@
         <a class="btn btn-ghost" href="index.html#faq">Open Monitor FAQ</a>
       </aside>
 
-      <div class="dashboard-foot"><span><strong>Monitor metrics represented:</strong> look rate · stop rate · passers-by · stopped visitors · average look time · demographic snapshot · hourly/daily/weekly trends · historical comparison · strong/weak moments · quarterly summary.</span><span id="dataFoot">Test environment · no customer data</span></div>
+      <div class="dashboard-foot"><span><strong>Monitor metrics represented:</strong> look rate · stop rate · passers-by · stopped visitors · average look time · demographic snapshot · hourly/daily/weekly trends · historical comparison · strong/weak moments · quarterly summary.</span><span id="dataFoot">Aggregate observations · your location only</span></div>
     </section>
   </main>
 
-  <script src="dashboard.js?v=monitor-20260916c" defer></script>
+  <script src="account-client.js?v=1" defer></script>
+  <script src="dashboard.js?v=account-20261204" defer></script>
 </body>
 </html>

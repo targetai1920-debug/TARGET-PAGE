@@ -40,7 +40,7 @@
     <section class="hero">
       <span class="kicker" data-reveal="up">Monitor application</span>
       <h1 data-reveal="up" style="transition-delay:.06s">Apply for <span class="gradient-text">Monitor.</span></h1>
-      <p class="lead" data-reveal="up" style="transition-delay:.12s">Tell us about your business and location. We review every application before payment so we can confirm that the location is a sensible fit. If approved, you will receive a validation code and can continue to payment.</p>
+      <p class="lead" data-reveal="up" style="transition-delay:.12s">Tell us about your business and location. We review every application before payment so we can confirm that the location is a sensible fit. When you apply, you receive a personal access code straight away. Once approved, you use it to pay and choose your installation date.</p>
       <div class="price-note" data-reveal="up" style="transition-delay:.18s"><span class="price-dot" aria-hidden="true"></span><span><strong>€437 per location per quarter, excluding VAT.</strong> Standard installation and initial configuration are included.</span></div>
     </section>
 
@@ -101,7 +101,17 @@
     <section class="application-success surface-edge" id="applicationSuccess" data-reveal="scale" hidden tabindex="-1">
       <span class="success-mark">✓</span>
       <h2>Thank you for applying.</h2>
-      <p>We have received your Monitor application. We will review the location and get in touch with you as soon as possible.</p>
+      <p>We have received your Monitor application. We will review the location and email you as soon as we have made a decision.</p>
+      <div class="access-code-box" id="accessCodeBox" hidden>
+        <p class="access-code-label" id="accessCodeLabel">Your personal access code</p>
+        <div class="access-code-row">
+          <strong class="access-code" id="accessCode" aria-labelledby="accessCodeLabel"></strong>
+          <button type="button" class="btn" id="copyAccessCode">Copy code</button>
+        </div>
+        <p class="access-code-copied" id="accessCodeCopied" role="status" aria-live="polite"></p>
+        <p class="access-code-note"><strong>Keep this code safe: it is your account.</strong> We have also emailed it to you. With it you can follow your application, pay once you are approved, choose your installation date and, after installation, open your dashboard.</p>
+        <a class="btn btn-primary" href="dashboard.html">Check your status</a>
+      </div>
       <section id="intelligencePreview" aria-labelledby="intelligenceTitle" hidden style="margin-top:24px;padding:clamp(16px,4vw,28px);border:1px solid rgba(164,139,255,.28);border-radius:18px;background:linear-gradient(145deg,rgba(92,65,161,.23),rgba(22,18,35,.6))">
         <h3 id="intelligenceTitle" style="margin:12px 0">Get more context for your storefront</h3>
         <p id="intelligenceIntro" style="margin:0 auto 18px;text-align:center;text-wrap:balance">Get notified when Intelligence launches in your area.</p>
@@ -167,6 +177,29 @@
     }
     function submitError(code){const e=new Error(code);e.code=code;return e;}
 
+    // The personal access code: shown once here, and emailed. It is the customer's account.
+    function showAccessCode(code){
+      if(typeof code!=='string'||!/^TM-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code))return;
+      q('#accessCode').textContent=code;
+      q('#accessCodeBox').hidden=false;
+    }
+    q('#copyAccessCode').addEventListener('click',async()=>{
+      const code=q('#accessCode').textContent;
+      const status=q('#accessCodeCopied');
+      try{
+        await navigator.clipboard.writeText(code);
+        status.textContent='Code copied. Keep it somewhere safe.';
+      }catch{
+        // No clipboard access: select the code so it can be copied by hand.
+        const range=document.createRange();
+        range.selectNodeContents(q('#accessCode'));
+        const selection=getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent='The code is selected: copy it with Ctrl+C (or Cmd+C).';
+      }
+    });
+
     appForm.addEventListener('submit',async e=>{
       e.preventDefault();
       if(submitting)return;                       // double click / double Enter: one request only
@@ -221,6 +254,7 @@
         }
         registered=true;
         appForm.hidden=true;
+        showAccessCode(data.approvalCode);
         appSuccess.hidden=false;
         appSuccess.focus();
       }catch(err){

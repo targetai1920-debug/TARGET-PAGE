@@ -409,7 +409,7 @@
         <span class="brand-name">Target Media Analytics</span>
       </a>
       <div class="nav-links" id="navLinks"><a href="#product">Product</a><a href="#pricing">Monitor</a><a href="apply.html">Apply</a><a href="#approved">Approved?</a><a href="#faq">FAQ</a><a href="dashboard.html">Your dashboard</a></div>
-      <div class="nav-actions"><a class="btn btn-ghost" href="#approved" aria-label="Enter your validation code"><span class="desktop-label">Enter validation code</span><span class="mobile-label">Enter code</span></a><a class="btn btn-primary" href="apply.html"><span class="desktop-label">Apply for Monitor</span><span class="mobile-label">Apply</span></a><button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false"><span aria-hidden="true"></span></button></div>
+      <div class="nav-actions"><a class="btn btn-ghost" href="#approved" aria-label="Sign in with your access code"><span class="desktop-label">Enter access code</span><span class="mobile-label">Enter code</span></a><a class="btn btn-primary" href="apply.html"><span class="desktop-label">Apply for Monitor</span><span class="mobile-label">Apply</span></a><button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false"><span aria-hidden="true"></span></button></div>
     </nav>
   </header>
 
@@ -635,17 +635,16 @@
     <section class="section approved-section" id="approved"><div class="container">
       <div class="approved-card" data-reveal="up">
         <div class="approved-copy">
-          <span class="kicker">Already approved?</span>
-          <h2>Ready to get Monitor <span class="accent-text">installed at your location?</span></h2>
-          <p>After we approve your application, we send you a unique approval code. Enter it below to unlock payment. Once payment is confirmed, you will pick your installation date and time. There is no separate installation fee.</p>
-          <div class="process-row" aria-label="Approved customer process"><span>1. Approved</span><i>→</i><span>2. Pay</span><i>→</i><span>3. Schedule</span><i>→</i><span>4. Install</span></div>
+          <span class="kicker">Already applied?</span>
+          <h2>Follow your application, <span class="accent-text">pay and schedule.</span></h2>
+          <p>When you apply, you receive a personal access code on screen and by email. Sign in with it to follow your application. Once we approve your location, you pay securely online and choose your installation date and time. There is no separate installation fee.</p>
+          <div class="process-row" aria-label="Customer process"><span>1. Approved</span><i>→</i><span>2. Pay</span><i>→</i><span>3. Schedule</span><i>→</i><span>4. Install</span></div>
         </div>
-        <form class="approval-box surface-edge" id="approvalForm">
-          <label for="approvalCode">Approval code</label>
-          <div class="approval-input-row"><input id="approvalCode" name="approvalCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="e.g. TM-AB12-CD34" required><button class="btn btn-primary" type="submit">Verify code</button></div>
-          <p class="field-help" style="font-size:11px;color:var(--sub);line-height:1.5;margin:10px 0 0">Codes are generated only after we approve an application. They will be checked securely before any payment link is shown.</p>
+        <form class="approval-box surface-edge" id="approvalForm" novalidate>
+          <label for="approvalCode">Personal access code</label>
+          <div class="approval-input-row"><input id="approvalCode" name="approvalCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="e.g. TM-AB12-CD34" required aria-describedby="approvalHelp approvalStatus"><button class="btn btn-primary" type="submit">Sign in</button></div>
+          <p class="field-help" id="approvalHelp" style="font-size:11px;color:var(--sub);line-height:1.5;margin:10px 0 0">You received this code when you applied. Lost it? <a href="dashboard.html#lost-code">We can email it to you</a>.</p>
           <div class="approval-status" id="approvalStatus" role="status" aria-live="polite"></div>
-          <a class="btn btn-primary payment-unlock" id="paymentUnlock" href="#" hidden rel="noopener">Proceed to secure payment</a>
         </form>
       </div>
     </div></section>
@@ -677,6 +676,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="account-client.js?v=1"></script>
   <script>
     const q=(s,r=document)=>r.querySelector(s);
     const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -702,40 +702,43 @@
       item.classList.toggle('open',open);
     }));
 
-    const APPROVAL_ENDPOINT='https://target-media.onrender.com/api/approval/verify';
-    const approvalForm=q('#approvalForm'),approvalStatus=q('#approvalStatus'),paymentUnlock=q('#paymentUnlock');
+    // Signing in with the personal access code opens the customer's account page.
+    const approvalForm=q('#approvalForm'),approvalStatus=q('#approvalStatus'),approvalButton=q('button[type="submit"]',approvalForm);
+    let signingIn=false;
 
     approvalForm.addEventListener('submit',async e=>{
       e.preventDefault();
-      const code=q('#approvalCode').value.trim().toUpperCase();
-      paymentUnlock.hidden=true;
-      paymentUnlock.removeAttribute('href');
-
-      if(!code){
-        approvalStatus.textContent='Enter the approval code we sent you.';
+      if(signingIn)return;
+      const input=q('#approvalCode');
+      const code=window.TMAccount?TMAccount.normalizeCode(input.value):'';
+      if(!input.value.trim()){
+        approvalStatus.textContent='Enter the personal access code you received when you applied.';
+        input.focus();
         return;
       }
-
-      approvalStatus.textContent='Checking code…';
+      if(!code){
+        approvalStatus.textContent='Access codes look like TM-AB12-CD34. Check the code and try again.';
+        input.focus();
+        return;
+      }
+      if(!window.TMAccount){
+        approvalStatus.textContent='Sign-in is not available right now. Please try again later.';
+        return;
+      }
+      signingIn=true;
+      approvalButton.disabled=true;
+      approvalStatus.textContent='Signing in…';
+      const slow=setTimeout(()=>{approvalStatus.textContent='Still signing in. Our server can take up to a minute to wake up.';},8000);
       try{
-        const response=await fetch(APPROVAL_ENDPOINT,{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({action:'verifyApprovalCode',code})
-        });
-        const data=await response.json().catch(()=>({}));
-        if(!response.ok||data.ok!==true)throw new Error('verify');
-        if(data.valid===true&&data.paymentUrl){
-          approvalStatus.textContent='Code approved. You can continue to secure payment.';
-          paymentUnlock.href=data.paymentUrl;
-          paymentUnlock.hidden=false;
-        }else if(data.valid===true){
-          approvalStatus.textContent='Code approved. Secure payment is being connected and will appear here once activated.';
-        }else{
-          approvalStatus.textContent='That code is not valid or is no longer active. Check the code and try again.';
-        }
+        await TMAccount.signIn(code);
+        approvalStatus.textContent='Signed in. Opening your account…';
+        location.href='dashboard.html';
       }catch(err){
-        approvalStatus.textContent='We could not verify the code right now. Please try again later.';
+        approvalStatus.textContent=TMAccount.message(err);
+        signingIn=false;
+        approvalButton.disabled=false;
+      }finally{
+        clearTimeout(slow);
       }
     });
   </script>

@@ -1,7 +1,7 @@
 (() => {
-  const SESSION_KEY = "tm_dashboard_test_session";
-  const API = "https://target-media.onrender.com";
+  const account = window.TMAccount;
   let activeData;
+  let currentAccount = null;
   let selectedPeriod = "7d";
   let selectedTrend = "hourly";
   let selectedComparison = "daily";
@@ -55,15 +55,34 @@
       }
     }
   };
-  activeData = DEMO_DATA;
+  // Shown while there are no measurements: dashes, never invented numbers.
+  const EMPTY_PERIOD = {
+    passers:null, lookRate:null, stopRate:null, looked:null, stopped:null,
+    deltaPassers:null, deltaLook:null, deltaStop:null, avgLookTime:null,
+    bestWindow:"—", bestDay:"—", weakWindow:"—", demographics:null
+  };
+  const emptyTrend = { labels:[], values:[], caption:"", peak:"" };
+  const emptyComparison = days => ({
+    lead:`Compare the latest ${days} day${days === 1 ? "" : "s"} with the preceding equivalent period.`,
+    caption:"Available once there are measurements to compare.",
+    traffic:{current:0,previous:0,delta:"—"}, look:{current:0,previous:0,delta:"—"}, stop:{current:0,previous:0,delta:"—"}
+  });
+  const EMPTY_DATA = {
+    periods: { "7d":EMPTY_PERIOD, "30d":EMPTY_PERIOD, "quarter":EMPTY_PERIOD },
+    trends: { hourly:emptyTrend, daily:emptyTrend, weekly:emptyTrend },
+    comparisons: { daily:emptyComparison(1), weekly:emptyComparison(7), monthly:emptyComparison(30) }
+  };
+  activeData = EMPTY_DATA;
 
   const form = document.getElementById("dashboardLogin");
   const loginView = document.getElementById("loginView");
+  const accountView = document.getElementById("accountView");
   const clientApp = document.getElementById("clientApp");
   const navLogout = document.getElementById("navLogout");
-  const user = document.getElementById("dashboardUser");
-  const password = document.getElementById("dashboardPassword");
+  const codeInput = document.getElementById("accessCode");
+  const signInButton = document.getElementById("signInButton");
   const error = document.getElementById("loginError");
+  const notice = document.getElementById("loginNotice");
   const fmtInt = new Intl.NumberFormat("en-GB");
   const animatedValues = new Map();
   const byId = id => document.getElementById(id);
@@ -132,7 +151,8 @@
     byId("deltaLook").textContent = d.deltaLook == null ? "—" : signed(d.deltaLook, " pp");
     byId("deltaStop").textContent = d.deltaStop == null ? "—" : signed(d.deltaStop, " pp");
 
-    byId("footerPassers").textContent = "Avg " + fmtInt.format(Math.round(d.passers / (key === "7d" ? 7 : key === "30d" ? 30 : activeData.periodDays || 91))) + " / day";
+    byId("footerPassers").textContent = d.passers == null ? "—" :
+      "Avg " + fmtInt.format(Math.round(d.passers / (key === "7d" ? 7 : key === "30d" ? 30 : activeData.periodDays || 91))) + " / day";
     byId("footerLook").textContent = ratioText(d.passers, d.looked) + " looked";
     byId("footerStop").textContent = ratioText(d.passers, d.stopped) + " stopped";
     byId("funnelLookPct").textContent = d.lookRate == null ? "—" : d.lookRate.toFixed(1) + "%";
@@ -246,7 +266,7 @@
     return {periods:{[period]:d},trends,comparisons,periodDays:raw.periodDays};
   }
   function renderQuarter(raw) {
-    const q = raw.quarterly, t = q?.totals;
+    const q = raw ? raw.quarterly : null, t = q?.totals;
     byId("quarterPeriod").textContent = q ? `Quarter-to-date · ${q.from.slice(0, 10)} to ${q.to.slice(0, 10)}.` : "Quarter-to-date metrics unavailable.";
     byId("quarterTraffic").textContent = t?.intervalCount ? fmtInt.format(t.passers) : "—";
     byId("quarterLook").textContent = t?.intervalCount ? pct(t.lookRate) : "—";
@@ -258,62 +278,243 @@
     byId("quarterLookDetail").textContent = "Looked events / passer-by events.";
     byId("quarterStopDetail").textContent = "Stopped events / passer-by events.";
   }
-  async function apiFetch(path, options = {}) {
-    const token = sessionStorage.getItem(SESSION_KEY);
-    const response = await fetch(API + path, {
-      ...options,
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...options.headers },
-      signal: AbortSignal.timeout(65000)
-    });
-    const data = await response.json();
-    if (!response.ok || data.ok !== true) throw new Error(data.error || "connection_error");
-    return data;
+  function showOnly(view) {
+    loginView.hidden = view !== loginView;
+    accountView.hidden = view !== accountView;
+    clientApp.hidden = view !== clientApp;
+    navLogout.hidden = view === loginView || demoMode;
   }
-  async function loadPeriod(period) {
-    byId("dataStatus").textContent = "Loading metrics…";
-    const result = await apiFetch("/api/dashboard/metrics?period=" + encodeURIComponent(period));
-    const raw = result.data;
-    if (raw.dataStatus === "EMPTY") {
-      activeData = DEMO_DATA;
-      byId("dataStatus").textContent = "Illustrative fallback · no Sheet data";
-      byId("dataFoot").textContent = "Illustrative fallback · no observed intervals";
-      byId("monitorViewLabel").textContent = "Demo fallback";
-      byId("demographicStatus").textContent = "Illustrative only";
-      byId("demographicNote").textContent = "Illustrative buckets from the fallback, not observed camera data.";
-      renderQuarter(null);
-    } else {
-      activeData = adaptResponse(raw, period);
-      byId("dataStatus").textContent = raw.sample ? "SAMPLE/TEST · Sheet data" : "Observed aggregate data";
-      byId("dataFoot").textContent = raw.sample ? "Synthetic Sheet records · no customer data" : "Aggregate observations · authorized location";
-      byId("monitorViewLabel").textContent = raw.sample ? "Synthetic test view" : "Authorized location";
-      byId("demographicStatus").textContent = raw.demographics?.enabled ? (raw.demographics.hasData ? "Aggregated" : "No data") : "Disabled";
-      byId("demographicNote").textContent = raw.demographics?.enabled ? "Optional broad buckets; only when aggregate data is supplied." :
-        "Demographics are disabled for this location. No demographic estimates are shown.";
-      renderQuarter(raw);
-    }
-    byId("monitorLocation").textContent = raw.dataStatus === "EMPTY" ?
-      `${raw.city || "Location"} · no Sheet intervals in this period; illustrative fallback.` :
-      `${raw.city || "Location"} · ${raw.businessName || "Authorized business"} · ${raw.observedDays || 0} observed days in selected period.`;
+
+  function setStatusChip(status, location, label, foot) {
+    byId("dataStatus").textContent = status;
+    byId("monitorLocation").textContent = location;
+    byId("monitorViewLabel").textContent = label;
+    byId("dataFoot").textContent = foot;
+  }
+
+  function renderAll(period) {
     selectedPeriod = period;
     renderPeriod(period);
     renderTrend(selectedTrend);
     renderComparison(selectedComparison);
   }
-  function showDashboard() {
-    loginView.hidden = true;
-    clientApp.hidden = false;
-    navLogout.hidden = false;
-    document.querySelectorAll('.reveal').forEach((el, idx) => el.style.animationDelay = (idx * 0.08) + 's');
-    window.scrollTo({ top: 0, behavior: "instant" });
+
+  function showEmpty(period, status, location) {
+    activeData = EMPTY_DATA;
+    setStatusChip(status, location, "Your location", "No measurements yet · your location only");
+    byId("demographicStatus").textContent = "No data";
+    byId("demographicNote").textContent = "Demographics are not shown for this location.";
+    renderQuarter(null);
+    renderAll(period);
   }
 
-  function showLogin() {
-    clientApp.hidden = true;
-    navLogout.hidden = true;
-    loginView.hidden = false;
-    password.value = "";
-    error.hidden = true;
+  async function loadPeriod(period) {
+    if (demoMode) { renderAll(period); return; }
+    byId("dataStatus").textContent = "Loading metrics…";
+    let raw;
+    try {
+      raw = (await account.request("/api/dashboard/metrics?period=" + encodeURIComponent(period))).data.data;
+    } catch (err) {
+      if (err.status === 401) return showSignIn(account.message(err));
+      if (err.status === 402) return refreshAccount();
+      throw err;
+    }
+    const place = [raw.city || (currentAccount && currentAccount.city), raw.businessName || (currentAccount && currentAccount.business)].filter(Boolean).join(" · ");
+    if (raw.dataStatus === "NOT_INSTALLED") {
+      showEmpty(period, "Waiting for installation", (place ? place + " · " : "") + "Your metrics appear here once your Monitor is installed and measuring.");
+      return;
+    }
+    if (raw.dataStatus === "EMPTY") {
+      showEmpty(period, "No measurements yet", (place ? place + " · " : "") + "No measurements in this period yet.");
+      return;
+    }
+    activeData = adaptResponse(raw, period);
+    setStatusChip(
+      raw.sample ? "SAMPLE/TEST · Sheet data" : "Observed aggregate data",
+      `${place || "Your location"} · ${raw.observedDays || 0} observed days in selected period.`,
+      raw.sample ? "Synthetic test view" : "Your location",
+      raw.sample ? "Synthetic Sheet records · no customer data" : "Aggregate observations · your location only"
+    );
+    byId("demographicStatus").textContent = raw.demographics?.enabled ? (raw.demographics.hasData ? "Aggregated" : "No data") : "Disabled";
+    byId("demographicNote").textContent = raw.demographics?.enabled ? "Optional broad buckets; only when aggregate data is supplied." :
+      "Demographics are disabled for this location. No demographic estimates are shown.";
+    renderQuarter(raw);
+    renderAll(period);
   }
+
+  /* ---------- the account: status, payment, plan ---------- */
+
+  const STATUS_COPY = {
+    pending: {
+      pill: ["Under review", "status-pill--roadmap"],
+      title: "We are reviewing your application.",
+      message: "We check every location before payment. You will receive an email as soon as we have made a decision, and this page shows it too."
+    },
+    approved: {
+      pill: ["Approved", "status-pill--live"],
+      title: "Congratulations, your application is approved.",
+      message: "Next step: complete the payment. Once paid, you choose the date and time of your installation."
+    },
+    rejected: {
+      pill: ["Not approved", "status-pill--roadmap"],
+      title: "We cannot offer Monitor at this location.",
+      message: "Thank you for your interest. After reviewing the location, we are unfortunately unable to offer Monitor there at this time. No payment has been requested or charged. If your situation changes, you are welcome to apply again."
+    },
+    expired: {
+      pill: ["Period ended", "status-pill--roadmap"],
+      title: "Your Monitor period has ended.",
+      message: "Renew for another 3 months to keep your service and dashboard active."
+    }
+  };
+
+  function stepsFor(a) {
+    const paid = a.status === "active" || a.status === "expired";
+    return {
+      applied: true,
+      approved: a.status === "approved" || paid,
+      paid,
+      installed: a.installation && a.installation.status === "Installed"
+    };
+  }
+
+  function showAccountView(a, statusText, warning) {
+    const copy = STATUS_COPY[a.status] || STATUS_COPY.pending;
+    const pill = byId("accountPill");
+    pill.textContent = copy.pill[0];
+    pill.className = "status-pill " + copy.pill[1];
+    byId("accountTitle").textContent = copy.title;
+    let message = copy.message;
+    if (a.status === "expired" && a.paidUntil) message = `Your 3-month period ended on ${account.longDate(a.paidUntil)}. ` + message;
+    byId("accountMessage").textContent = message;
+    byId("accountBusiness").textContent = [a.business, a.city].filter(Boolean).join(" · ");
+
+    const done = stepsFor(a);
+    const current = ["applied", "approved", "paid", "installed"].find(step => !done[step]);
+    document.querySelectorAll("#accountSteps li").forEach(li => {
+      li.classList.toggle("done", Boolean(done[li.dataset.step]));
+      if (li.dataset.step === current && a.status !== "rejected") li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+    byId("accountSteps").hidden = a.status === "rejected";
+
+    const payment = a.payment || {};
+    const canPay = payment.possible === true;
+    byId("accountPay").hidden = !canPay;
+    byId("accountFine").hidden = !canPay || !payment.available;
+    if (canPay) {
+      byId("accountPrice").textContent = account.price(payment);
+      byId("accountPlan").textContent = "Monitor plan · " + (payment.months || 3) + " months · standard installation included";
+      const button = byId("payButton");
+      button.textContent = a.status === "approved" ? "Pay securely" : "Renew 3 months";
+      button.disabled = !payment.available;
+      if (!payment.available && !statusText) statusText = "Online payment is being set up. Please check back soon or contact us.";
+    }
+    const status = byId("accountStatus");
+    status.textContent = statusText || "";
+    status.classList.toggle("warning", Boolean(warning));
+    showOnly(accountView);
+  }
+
+  function renderPlanStrip(a, message, warning) {
+    byId("planBusiness").textContent = [a.business, a.city].filter(Boolean).join(" · ") || "Your Monitor plan";
+    byId("planPaidUntil").textContent = a.paidUntil ? "Monitor plan · paid until " + account.longDate(a.paidUntil) : "Monitor plan · active";
+    const installation = a.installation || {};
+    const scheduled = installation.scheduled && installation.date;
+    byId("planInstallation").textContent = installation.status === "Installed" ? "Installation: done" :
+      scheduled ? `Installation: ${account.longDate(installation.date)}${installation.time ? " at " + installation.time : ""}` :
+      "Next step: choose the date and time of your installation.";
+    byId("planSchedule").hidden = Boolean(scheduled) || installation.status === "Installed";
+    const renew = byId("planRenew");
+    renew.hidden = !(a.payment && a.payment.possible);
+    renew.disabled = !(a.payment && a.payment.available);
+    renew.textContent = "Renew 3 months · " + account.price(a.payment);
+    const line = byId("planMessage");
+    line.textContent = message || (a.renewalOpen ? `Your period ends on ${account.longDate(a.paidUntil)}. Renew to keep your dashboard active.` : "");
+    line.classList.toggle("warning", Boolean(warning));
+  }
+
+  async function showDashboard(a, message, warning) {
+    renderPlanStrip(a, message, warning);
+    showOnly(clientApp);
+    document.querySelectorAll('.reveal').forEach((el, idx) => el.style.animationDelay = (idx * 0.08) + 's');
+    window.scrollTo({ top: 0, behavior: "instant" });
+    showEmpty(selectedPeriod, "Loading metrics…", "Loading your location…");
+    try { await loadPeriod(selectedPeriod); } catch { byId("dataStatus").textContent = "Connection error · please try again"; }
+  }
+
+  function route(a, message, warning) {
+    currentAccount = a;
+    if (a.status === "active") return showDashboard(a, message, warning);
+    showAccountView(a, message, warning);
+    byId("accountTitle").focus({ preventScroll: true });
+  }
+
+  async function refreshAccount(message, warning) {
+    try {
+      route(await account.account(), message, warning);
+    } catch (err) {
+      if (err.status === 401) return showSignIn(account.message(err));
+      if (currentAccount) {
+        const target = clientApp.hidden ? byId("accountStatus") : byId("planMessage");
+        target.textContent = account.message(err);
+        target.classList.add("warning");
+      } else {
+        showSignIn(account.message(err));
+      }
+    }
+  }
+
+  function showSignIn(errorText, noticeText) {
+    currentAccount = null;
+    showOnly(loginView);
+    error.textContent = errorText || "";
+    error.hidden = !errorText;
+    notice.textContent = noticeText || "";
+    notice.hidden = !noticeText;
+  }
+
+  async function startCheckout(button) {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = "Opening secure payment…";
+    try {
+      const { data } = await account.request("/api/account/checkout", { method: "POST", body: {} });
+      if (!/^https:\/\/checkout\.stripe\.com\//.test(String(data.url || ""))) throw Object.assign(new Error("bad_url"), { code: "fallback" });
+      location.assign(data.url);
+    } catch (err) {
+      button.disabled = false;
+      button.textContent = label;
+      if (err.status === 401) return showSignIn(account.message(err));
+      if (err.code === "payment_not_possible") return refreshAccount(account.message(err), true);
+      const target = clientApp.hidden ? byId("accountStatus") : byId("planMessage");
+      target.textContent = account.message(err);
+      target.classList.add("warning");
+    }
+  }
+
+  // Back from Stripe. Render checks the payment with Stripe; Stripe also tells Render directly.
+  async function confirmCheckout(sessionId, attempt = 0) {
+    showAccountView(currentAccount || { status: "approved", payment: {} }, "Confirming your payment…");
+    byId("accountPay").hidden = true;
+    byId("accountFine").hidden = true;
+    byId("accountPill").textContent = "Payment";
+    byId("accountTitle").textContent = "Confirming your payment…";
+    byId("accountMessage").textContent = "This takes a few seconds. Please keep this page open.";
+    try {
+      const { status, data } = await account.request("/api/account/checkout/confirm", { method: "POST", body: { sessionId } });
+      if (status === 202 && attempt < 6) {
+        setTimeout(() => confirmCheckout(sessionId, attempt + 1), 5000);
+        return;
+      }
+      if (status === 202) return refreshAccount("Your payment is still being processed. Refresh this page in a minute.");
+      route(data.account, "Payment received, thank you. A confirmation is on its way to your email.");
+    } catch (err) {
+      if (err.status === 401) return showSignIn("", "Payment received. Sign in with your access code to continue.");
+      refreshAccount("We could not confirm the payment yet. If you paid, it will appear here shortly.", true);
+    }
+  }
+
+  /* ---------- events ---------- */
 
   document.querySelectorAll("[data-period]").forEach(btn => btn.addEventListener("click", async () => {
     try { await loadPeriod(btn.dataset.period); } catch { byId("dataStatus").textContent = "Connection error · previous period remains visible"; }
@@ -321,41 +522,117 @@
   document.querySelectorAll("[data-trend]").forEach(btn => btn.addEventListener("click", () => { selectedTrend = btn.dataset.trend; renderTrend(selectedTrend); }));
   document.querySelectorAll("[data-compare-range]").forEach(btn => btn.addEventListener("click", () => { selectedComparison = btn.dataset.compareRange; renderComparison(selectedComparison); }));
 
+  let signingIn = false;
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (signingIn) return;
     error.hidden = true;
-    const enteredUser = user.value.trim().toLowerCase();
-    const enteredPassword = password.value;
-    if (!enteredUser || !enteredPassword) {
-      error.textContent = "Enter both username and password.";
+    notice.hidden = true;
+    const code = account.normalizeCode(codeInput.value);
+    if (!code) {
+      error.textContent = codeInput.value.trim() ? "Access codes look like TM-AB12-CD34. Check the code and try again." :
+        "Enter the personal access code you received when you applied.";
       error.hidden = false;
+      codeInput.focus();
       return;
     }
+    signingIn = true;
+    signInButton.disabled = true;
+    signInButton.textContent = "Signing in…";
+    const slow = setTimeout(() => { signInButton.textContent = "Still signing in…"; }, 8000);
     try {
-      const data = await apiFetch("/api/dashboard/login", {
-        method: "POST", body: JSON.stringify({ username: enteredUser, password: enteredPassword })
-      });
-      sessionStorage.setItem(SESSION_KEY, data.token);
-      password.value = "";
-      showDashboard();
-      await loadPeriod("7d");
-    } catch {
-      sessionStorage.removeItem(SESSION_KEY);
-      showLogin();
-      error.textContent = "Test login or Monitor connection unavailable. Check Render configuration.";
-      error.hidden = false;
+      const a = await account.signIn(code);
+      codeInput.value = "";
+      route(a);
+    } catch (err) {
+      showSignIn(account.message(err));
+      codeInput.focus();
+    } finally {
+      clearTimeout(slow);
+      signingIn = false;
+      signInButton.disabled = false;
+      signInButton.textContent = "Sign in";
     }
+  });
+
+  const lostToggle = byId("lostCodeToggle");
+  const lostForm = byId("lostCodeForm");
+  function openLostCode() {
+    lostForm.hidden = false;
+    lostToggle.setAttribute("aria-expanded", "true");
+    byId("lostEmail").focus();
+  }
+  lostToggle.addEventListener("click", () => {
+    if (lostForm.hidden) openLostCode();
+    else { lostForm.hidden = true; lostToggle.setAttribute("aria-expanded", "false"); }
+  });
+  lostForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = byId("lostEmail").value.trim();
+    const status = byId("lostStatus");
+    const button = byId("lostCodeButton");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      status.textContent = "Please enter the email address you applied with.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      await account.request("/api/account/resend-code", { method: "POST", body: { email }, auth: false });
+      status.textContent = "If this address belongs to an application, we have emailed the access code to it. Check your inbox and spam folder.";
+    } catch (err) {
+      status.textContent = account.message(err);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  byId("payButton").addEventListener("click", event => startCheckout(event.currentTarget));
+  byId("planRenew").addEventListener("click", event => startCheckout(event.currentTarget));
+  byId("accountRefresh").addEventListener("click", () => {
+    byId("accountStatus").textContent = "Checking…";
+    byId("accountStatus").classList.remove("warning");
+    refreshAccount();
   });
 
   navLogout.addEventListener("click", async () => {
-    try { await apiFetch("/api/dashboard/logout", { method: "POST" }); } catch { /* clear local session regardless */ }
-    sessionStorage.removeItem(SESSION_KEY);
-    showLogin();
-    user.focus();
+    await account.signOut();
+    showSignIn();
+    codeInput.focus();
   });
 
-  if (sessionStorage.getItem(SESSION_KEY)) {
-    showDashboard();
-    loadPeriod("7d").catch(() => { sessionStorage.removeItem(SESSION_KEY); showLogin(); });
+  /* ---------- start ---------- */
+
+  const params = new URLSearchParams(location.search);
+  const demoMode = params.has("demo");
+  if (demoMode) {
+    // A clearly labelled example for visitors; no account, no backend.
+    activeData = DEMO_DATA;
+    byId("planStrip").hidden = true;
+    showOnly(clientApp);
+    setStatusChip("Demo · illustrative data", "Example storefront · illustrative figures, not customer results.", "Demo", "Illustrative example · no customer data");
+    byId("demographicStatus").textContent = "Illustrative";
+    byId("demographicNote").textContent = "Illustrative buckets, not observed camera data.";
+    renderQuarter(null);
+    renderAll("7d");
+    return;
+  }
+
+  const checkout = params.get("checkout");
+  const sessionId = params.get("session_id") || "";
+  if (checkout) history.replaceState(null, "", location.pathname + location.hash);
+
+  if (!account) {
+    showSignIn("Sign-in is not available right now. Please try again later.");
+  } else if (account.token()) {
+    if (checkout === "success" && /^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) confirmCheckout(sessionId);
+    else {
+      showOnly(accountView);
+      refreshAccount(checkout === "cancelled" ? "Payment cancelled. Nothing was charged." : "");
+    }
+  } else {
+    showSignIn("", checkout === "success" ? "Payment received. Sign in with your access code to continue." :
+      checkout === "cancelled" ? "Payment cancelled. Nothing was charged." : "");
+    if (location.hash === "#lost-code") openLostCode();
   }
 })();

@@ -83,7 +83,7 @@
     <section class="hero">
       <span class="kicker" data-reveal="up">Post-payment scheduling</span>
       <h1 data-reveal="up" style="transition-delay:.06s">Choose your <span class="gradient-text">installation time.</span></h1>
-      <p class="lead" data-reveal="up" style="transition-delay:.12s">Scheduling opens only after your Monitor payment is confirmed. Available hours are Monday–Sunday, 09:00–18:00.</p>
+      <p class="lead" data-reveal="up" style="transition-delay:.12s">Scheduling opens once your Monitor payment is confirmed. The times shown are free in our installation calendar, and your time is reserved the moment you confirm it.</p>
     </section>
 
     <section class="status-card locked surface-edge" data-reveal="scale" id="lockedState">
@@ -91,8 +91,9 @@
         <div class="lock-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         </div>
-        <h2>Payment verification required</h2>
-        <p id="lockedMessage">This calendar will unlock automatically after the payment system is connected and your payment has been verified.</p>
+        <h2 id="lockedTitle">Checking your account…</h2>
+        <p id="lockedMessage">One moment, please.</p>
+        <p style="margin-top:18px"><a class="btn btn-primary" id="lockedAction" href="dashboard.html" hidden>Go to your account</a></p>
       </div>
     </section>
 
@@ -107,60 +108,55 @@
         <div class="time-panel">
           <div class="selected-date-label">Selected date</div>
           <strong id="selectedDateText">Choose a date</strong>
-          <p class="time-help">Choose a 30-minute start slot between 09:00 and 18:00.</p>
+          <p class="time-help" id="timeHelp">Choose a start time for your installation.</p>
           <div class="time-grid" id="timeGrid" aria-label="Choose installation time"></div>
           <div class="schedule-message" id="scheduleMessage" role="status" aria-live="polite"></div>
           <div class="booking-actions"><button class="btn btn-primary" id="confirmBooking" type="button">Confirm installation time</button></div>
-          <div class="booking-note">Your chosen slot will only be reserved after the booking request is confirmed by our connected calendar system.</div>
+          <div class="booking-note">Your time is reserved as soon as you confirm it. You will receive a confirmation by email.</div>
         </div>
       </div>
     </section>
 
     <section class="status-card success surface-edge" id="successState" hidden tabindex="-1">
-      <h2>Installation time requested.</h2>
-      <p>Thank you. We have received your preferred installation date and time and will confirm it with you as soon as possible.</p>
+      <h2 id="successTitle">Your installation is booked.</h2>
+      <p id="successMessage">We have emailed you a confirmation.</p>
+      <p style="margin-top:18px"><a class="btn" href="dashboard.html">Go to your account</a></p>
     </section>
   </main>
 
   <footer><div class="wrap footer-links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></div></footer>
 
+  <script src="account-client.js?v=1"></script>
   <script>
     const q=(s,r=document)=>r.querySelector(s);
-    const PAYMENT_VERIFY_ENDPOINT='';
-    const AVAILABILITY_ENDPOINT='';
-    const BOOKING_ENDPOINT='';
-
-    const schedulingConfig={openHour:9,closeHour:18,slotMinutes:30,blockedDates:[],blockedSlots:{}};
+    const account=window.TMAccount;
     const pad=n=>String(n).padStart(2,'0');
     const isoDate=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+    const MAX_MONTHS_AHEAD=3;
 
     let viewDate=new Date();viewDate.setDate(1);viewDate.setHours(0,0,0,0);
-    let selectedDate='',selectedTime='',paymentReference='';
+    let selectedDate='',selectedTime='',loadingDate='';
+    const slotCache=new Map();   // date → free start times, straight from the installation calendar
 
-    function slotsForDate(dateStr){
-      const slots=[];
-      for(let minutes=schedulingConfig.openHour*60;minutes<schedulingConfig.closeHour*60;minutes+=schedulingConfig.slotMinutes){
-        const h=Math.floor(minutes/60),m=minutes%60;
-        slots.push(pad(h)+':'+pad(m));
-      }
-      const blocked=new Set(schedulingConfig.blockedSlots[dateStr]||[]);
-      const now=new Date(),isToday=dateStr===isoDate(now);
-      return slots.map(time=>{
-        let disabled=blocked.has(time);
-        if(isToday){
-          const parts=time.split(':').map(Number);
-          const t=new Date(now);t.setHours(parts[0],parts[1],0,0);
-          if(t<=now)disabled=true;
-        }
-        return {time,disabled};
-      });
+    function showLocked(title,message,action){
+      q('#lockedTitle').textContent=title;
+      q('#lockedMessage').textContent=message;
+      const link=q('#lockedAction');
+      link.hidden=!action;
+      if(action){link.textContent=action.label;link.href=action.href;}
+      q('#lockedState').hidden=false;
+      q('#scheduleState').hidden=true;
+      q('#successState').hidden=true;
     }
 
-    function dateFullyBlocked(dateStr){
-      if(schedulingConfig.blockedDates.includes(dateStr))return true;
-      const slots=slotsForDate(dateStr);
-      return slots.length>0&&slots.every(s=>s.disabled);
+    function showBooked(date,time,justBooked){
+      q('#lockedState').hidden=true;
+      q('#scheduleState').hidden=true;
+      q('#successTitle').textContent=justBooked?'Your installation is booked.':'Your installation is already booked.';
+      q('#successMessage').textContent=account.longDate(date)+(time?' at '+time:'')+'.'+(justBooked?' We have emailed you a confirmation.':' Need a different time? Reply to your confirmation email.');
+      q('#successState').hidden=false;
+      q('#successState').focus();
     }
 
     function renderCalendar(){
@@ -169,82 +165,93 @@
       q('#calendarMonth').textContent=viewDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
       const year=viewDate.getFullYear(),month=viewDate.getMonth();
       const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+      const last=new Date();last.setMonth(last.getMonth()+MAX_MONTHS_AHEAD);last.setHours(0,0,0,0);
 
       for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.className='calendar-blank';grid.appendChild(blank);}
 
       for(let day=1;day<=days;day++){
         const d=new Date(year,month,day);d.setHours(0,0,0,0);
-        const dateStr=isoDate(d),past=d<todayStart(),blocked=!past&&dateFullyBlocked(dateStr);
+        const dateStr=isoDate(d);
+        const known=slotCache.get(dateStr);
+        const unavailable=d<todayStart()||d>last||(Array.isArray(known)&&known.length===0);
         const b=document.createElement('button');
         b.type='button';b.className='calendar-day';b.textContent=String(day);
         b.setAttribute('role','gridcell');
         b.setAttribute('aria-label',d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-        if(past||blocked){b.disabled=true;b.classList.add('is-unavailable');}
-        if(selectedDate===dateStr)b.classList.add('is-selected');
+        if(unavailable){b.disabled=true;b.classList.add('is-unavailable');}
+        if(selectedDate===dateStr){b.classList.add('is-selected');b.setAttribute('aria-selected','true');}
         b.addEventListener('click',()=>selectDate(dateStr));
         grid.appendChild(b);
       }
 
       const now=new Date();
       q('#prevMonth').disabled=year===now.getFullYear()&&month===now.getMonth();
+      q('#nextMonth').disabled=new Date(year,month+1,1)>last;
     }
 
-    function selectDate(dateStr){
+    async function selectDate(dateStr){
       selectedDate=dateStr;selectedTime='';
       const d=new Date(dateStr+'T12:00:00');
       q('#selectedDateText').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-      renderCalendar();renderTimes();
+      renderCalendar();
+      if(!slotCache.has(dateStr)){
+        loadingDate=dateStr;
+        renderTimes();
+        try{
+          const {data}=await account.request('/api/account/availability?date='+encodeURIComponent(dateStr));
+          slotCache.set(dateStr,Array.isArray(data.slots)?data.slots:[]);
+          if(data.durationMinutes)q('#timeHelp').textContent='Choose a start time. The installation takes about '+data.durationMinutes+' minutes.';
+        }catch(err){
+          if(loadingDate===dateStr)loadingDate='';
+          if(err.status===401)return showLocked('Please sign in again',account.message(err),{label:'Sign in',href:'dashboard.html'});
+          if(selectedDate===dateStr)q('#scheduleMessage').textContent=account.message(err);
+          q('#timeGrid').innerHTML='';
+          return;
+        }
+        if(loadingDate===dateStr)loadingDate='';
+        if(selectedDate!==dateStr)return;
+        renderCalendar();
+      }
+      renderTimes();
     }
 
     function renderTimes(){
       const grid=q('#timeGrid'),msg=q('#scheduleMessage');grid.innerHTML='';
-      if(!selectedDate){msg.textContent='Choose an available date first.';return;}
-      const slots=slotsForDate(selectedDate);
-      slots.forEach(({time,disabled})=>{
+      if(!selectedDate){msg.textContent='Choose a date first.';return;}
+      if(loadingDate===selectedDate){msg.textContent='Loading available times…';return;}
+      const slots=slotCache.get(selectedDate)||[];
+      slots.forEach(time=>{
         const b=document.createElement('button');
-        b.type='button';b.className='time-slot';b.textContent=time;b.disabled=disabled;
-        if(disabled)b.classList.add('is-unavailable');
+        b.type='button';b.className='time-slot';b.textContent=time;
+        b.setAttribute('aria-pressed',String(selectedTime===time));
         if(selectedTime===time)b.classList.add('is-selected');
-        b.addEventListener('click',()=>{selectedTime=time;renderTimes();});
+        b.addEventListener('click',()=>{selectedTime=time;renderTimes();q('#confirmBooking').focus();});
         grid.appendChild(b);
       });
-      msg.textContent=slots.some(s=>!s.disabled)?'Choose your preferred installation time.':'No installation times are available on this date.';
+      msg.textContent=slots.length?(selectedTime?'Selected: '+selectedTime+'. Confirm to reserve it.':'Choose your preferred installation time.'):'No installation times are available on this date. Please choose another date.';
     }
 
-    async function loadAvailability(){
-      if(!AVAILABILITY_ENDPOINT){renderCalendar();renderTimes();return;}
-      const response=await fetch(AVAILABILITY_ENDPOINT,{method:'GET',cache:'no-store'});
-      if(!response.ok)throw new Error('availability');
-      const data=await response.json();
-      schedulingConfig.blockedDates=Array.isArray(data.blockedDates)?data.blockedDates:[];
-      schedulingConfig.blockedSlots=data.blockedSlots&&typeof data.blockedSlots==='object'?data.blockedSlots:{};
-      renderCalendar();renderTimes();
-    }
-
-    async function verifyPayment(){
-      const params=new URLSearchParams(location.search);
-      const sessionId=params.get('session_id')||params.get('payment_reference')||'';
-
-      if(!PAYMENT_VERIFY_ENDPOINT||!sessionId){
-        q('#lockedMessage').textContent='This calendar will unlock automatically after the payment system is connected and your payment has been verified.';
+    async function start(){
+      if(!account||!account.token()){
+        showLocked('Sign in to schedule','Sign in with your personal access code. Scheduling opens once your Monitor payment is confirmed.',{label:'Sign in',href:'dashboard.html'});
         return;
       }
-
+      let a;
       try{
-        const response=await fetch(PAYMENT_VERIFY_ENDPOINT+'?session_id='+encodeURIComponent(sessionId),{cache:'no-store'});
-        if(!response.ok)throw new Error('verify');
-        const data=await response.json();
-        if(data.paid===true){
-          paymentReference=data.paymentReference||sessionId;
-          q('#lockedState').hidden=true;
-          q('#scheduleState').hidden=false;
-          await loadAvailability();
-        }else{
-          q('#lockedMessage').textContent='We could not confirm a completed payment for this link.';
-        }
-      }catch(e){
-        q('#lockedMessage').textContent='Payment verification is temporarily unavailable. Please try again shortly.';
+        a=await account.account();
+      }catch(err){
+        if(err.status===401)return showLocked('Please sign in again',account.message(err),{label:'Sign in',href:'dashboard.html'});
+        return showLocked('Your account could not be loaded',account.message(err),{label:'Try again',href:'schedule.html'});
       }
+      const installation=a.installation||{};
+      if(installation.scheduled&&installation.date)return showBooked(installation.date,installation.time,false);
+      if(a.status==='approved')return showLocked('Payment first','Your application is approved. Scheduling opens once your payment is confirmed.',{label:'Go to payment',href:'dashboard.html'});
+      if(a.status==='pending')return showLocked('Not yet','We are still reviewing your application. Once approved and paid, you can choose your installation time here.',{label:'Check your status',href:'dashboard.html'});
+      if(a.status!=='active')return showLocked('Scheduling is not available','Scheduling is not available for this account.',{label:'Go to your account',href:'dashboard.html'});
+      q('#lockedState').hidden=true;
+      q('#scheduleState').hidden=false;
+      renderCalendar();
+      renderTimes();
     }
 
     q('#prevMonth').addEventListener('click',()=>{
@@ -254,32 +261,36 @@
 
     q('#nextMonth').addEventListener('click',()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar();});
 
+    let booking=false;
     q('#confirmBooking').addEventListener('click',async()=>{
+      if(booking)return;
       if(!selectedDate||!selectedTime){q('#scheduleMessage').textContent='Please choose both a date and a time.';return;}
-      if(!BOOKING_ENDPOINT){q('#scheduleMessage').textContent='Booking is not active yet because the Google Calendar connection is the next setup step.';return;}
-
-      q('#confirmBooking').disabled=true;
-      q('#confirmBooking').textContent='Confirming…';
-
+      booking=true;
+      const button=q('#confirmBooking');
+      button.disabled=true;
+      button.textContent='Reserving…';
       try{
-        const response=await fetch(BOOKING_ENDPOINT,{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({paymentReference,appointmentDate:selectedDate,appointmentTime:selectedTime})
-        });
-        if(!response.ok)throw new Error('booking');
-        q('#scheduleState').hidden=true;
-        q('#successState').hidden=false;
-        q('#successState').focus();
-      }catch(e){
-        q('#scheduleMessage').textContent='We could not reserve that time. Please try again.';
+        const {data}=await account.request('/api/account/booking',{method:'POST',body:{date:selectedDate,time:selectedTime}});
+        showBooked(data.booking.date,data.booking.time,true);
+      }catch(err){
+        if(err.status===401)return showLocked('Please sign in again',account.message(err),{label:'Sign in',href:'dashboard.html'});
+        q('#scheduleMessage').textContent=account.message(err);
+        if(err.code==='slot_unavailable'){
+          const date=selectedDate;
+          slotCache.delete(date);
+          selectedTime='';
+          await selectDate(date);
+          q('#scheduleMessage').textContent=account.message(err);
+        }
+        if(err.code==='already_booked')start();
       }finally{
-        q('#confirmBooking').disabled=false;
-        q('#confirmBooking').textContent='Confirm installation time';
+        booking=false;
+        button.disabled=false;
+        button.textContent='Confirm installation time';
       }
     });
 
-    verifyPayment();
+    start();
   </script>
 
   <script src="vendor/gsap/gsap.min.js"></script>
