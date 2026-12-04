@@ -11,7 +11,7 @@
     [hidden]{display:none!important}
     body{min-height:100vh}
     .dashboard-shell{min-height:100vh;padding:136px 0 72px}
-    .login-grid{width:min(980px,100%);margin:auto;display:grid;grid-template-columns:1fr .88fr;gap:42px;align-items:center;min-height:calc(100vh - 220px)}
+    .login-grid{width:min(980px,calc(100% - 40px));margin:auto;display:grid;grid-template-columns:1fr .88fr;gap:42px;align-items:center;min-height:calc(100vh - 220px)}
     .dashboard-copy h1{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-.04em;margin:18px 0 22px;max-width:760px}
     .dashboard-copy p{color:var(--muted);font-size:17px;line-height:1.72;max-width:610px;margin:0}
     .dashboard-note{margin-top:26px;padding:14px 16px;border-left:2px solid var(--accent-line);color:var(--sub);font-size:12.5px;line-height:1.7}
@@ -205,7 +205,7 @@
       .overview-grid{grid-template-columns:1fr}
       .overview-grid > :last-child{grid-column:auto}
       .dashboard-shell{padding-top:118px}
-      .login-grid{grid-template-columns:1fr;gap:32px}
+      .login-grid{width:min(980px,calc(100% - 28px));grid-template-columns:1fr;gap:32px}
       .client-app{width:min(100% - 28px,1240px)}
       .client-top{align-items:flex-start;flex-direction:column}
       .top-controls{justify-content:flex-start}
