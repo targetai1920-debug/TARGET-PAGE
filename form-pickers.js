@@ -5,7 +5,9 @@
   · City:  <input data-city-nl> becomes a searchable list of all Dutch places (BAG woonplaatsen);
     the value sent is the official place name.
   · Link:  <input data-url-field> (website / Instagram) accepts only real web links and sends them written out in full.
-  · Email: <input data-email-field> accepts only well-formed addresses (name@domain.tld); format only, no verification.
+  · Email: <input data-email-field> accepts only well-formed addresses (name@domain.tld) and offers a one-click fix for
+    likely typos in the domain ("gmial.com" → "gmail.com"). <input data-email-confirm="workEmail"> must repeat it.
+    Whether the domain can receive mail is checked by the server (showServerError('noMail')).
   Depends on vendor/libphonenumber-max.js, nl-places.js and form-pickers-logic.js. No other dependencies.
 */
 (function () {
@@ -65,8 +67,18 @@
           noAt: 'Een e-mailadres heeft een @, bijvoorbeeld naam@bedrijf.nl.',
           domain: 'Controleer het deel na de @, bijvoorbeeld naam@bedrijf.nl.',
           invalid: 'Vul een geldig e-mailadres in, bijvoorbeeld naam@bedrijf.nl.',
-          server: 'We konden dit e-mailadres niet controleren. Kijk het na en probeer het opnieuw.'
-        }
+          server: 'We konden dit e-mailadres niet controleren. Kijk het na en probeer het opnieuw.',
+          noMail: 'Op dit adres kan geen e-mail worden bezorgd. Controleer het deel na de @.'
+        },
+        suggest: ['Bedoelde je ', '?'],
+        suggestUse: 'Gebruik {email}'
+      },
+      confirm: {
+        errors: {
+          required: 'Vul je e-mailadres nog een keer in.',
+          mismatch: 'Dit is niet hetzelfde e-mailadres als hierboven. Controleer beide.'
+        },
+        match: 'De e-mailadressen komen overeen.'
       }
     },
     en: {
@@ -120,8 +132,18 @@
           noAt: 'An email address needs an @, for example name@business.nl.',
           domain: 'Please check the part after the @, for example name@business.nl.',
           invalid: 'Please enter a valid email address, for example name@business.nl.',
-          server: 'We could not verify this email address. Please check it and try again.'
-        }
+          server: 'We could not verify this email address. Please check it and try again.',
+          noMail: 'Email cannot be delivered to this address. Please check the part after the @.'
+        },
+        suggest: ['Did you mean ', '?'],
+        suggestUse: 'Use {email}'
+      },
+      confirm: {
+        errors: {
+          required: 'Please type your email address again.',
+          mismatch: 'This is not the same email address as above. Please check both.'
+        },
+        match: 'The email addresses match.'
       }
     }
   };
@@ -286,18 +308,39 @@
       if (!self.list.contains(e.target)) e.preventDefault();
     }, { passive: false });
 
-    this.onDocPointer = function (e) {
-      if (!self.isOpen) return;
+    var isInside = function (e) {
       var path = e.composedPath ? e.composedPath() : [];
       var inside = [self.panel].concat(opts.insiders || []);
       for (var i = 0; i < inside.length; i++) {
-        if (path.indexOf(inside[i]) !== -1 || inside[i].contains(e.target)) return;
+        if (path.indexOf(inside[i]) !== -1 || inside[i].contains(e.target)) return true;
+      }
+      return false;
+    };
+    // Mouse: a press outside closes. Finger: only a tap outside closes; a swipe just scrolls the page.
+    this.onDocPointer = function (e) {
+      if (!self.isOpen || isInside(e)) return;
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        self.touchStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        return;
       }
       self.close('outside');
     };
+    this.onDocPointerUp = function (e) {
+      var start = self.touchStart;
+      self.touchStart = null;
+      if (!self.isOpen || !start || start.id !== e.pointerId || isInside(e)) return;
+      if (Math.abs(e.clientX - start.x) < 10 && Math.abs(e.clientY - start.y) < 10) self.close('outside');
+    };
+    this.onDocPointerCancel = function () { self.touchStart = null; };   // the browser took the touch to scroll
     this.onReposition = function () {
       if (!self.isOpen || self.raf) return;
       self.raf = requestAnimationFrame(function () { self.raf = 0; self.position(); });
+    };
+    // The on-screen keyboard appearing (or a rotation) resizes the visible area: make room again.
+    this.onViewportResize = function () {
+      if (!self.isOpen) return;
+      if (self.makeRoom()) return;
+      self.onReposition();
     };
   }
   Popup.prototype.open = function () {
@@ -308,14 +351,17 @@
     var p = this.panel;
     p.classList.remove('is-open');
     if (supportsPopover) { try { p.showPopover(); } catch (err) { /* already open */ } } else p.hidden = false;
+    this.makeRoom();
     this.position();
     void p.offsetWidth;
     p.classList.add('is-open');
     document.addEventListener('pointerdown', this.onDocPointer, true);
-    window.addEventListener('resize', this.onReposition);
+    document.addEventListener('pointerup', this.onDocPointerUp, true);
+    document.addEventListener('pointercancel', this.onDocPointerCancel, true);
+    window.addEventListener('resize', this.onViewportResize);
     window.addEventListener('scroll', this.onReposition, true);
     if (window.visualViewport) {
-      visualViewport.addEventListener('resize', this.onReposition);
+      visualViewport.addEventListener('resize', this.onViewportResize);
       visualViewport.addEventListener('scroll', this.onReposition);
     }
   };
@@ -325,10 +371,13 @@
     this.isOpen = false;
     if (openPopup === this) openPopup = null;
     document.removeEventListener('pointerdown', this.onDocPointer, true);
-    window.removeEventListener('resize', this.onReposition);
+    document.removeEventListener('pointerup', this.onDocPointerUp, true);
+    document.removeEventListener('pointercancel', this.onDocPointerCancel, true);
+    this.touchStart = null;
+    window.removeEventListener('resize', this.onViewportResize);
     window.removeEventListener('scroll', this.onReposition, true);
     if (window.visualViewport) {
-      visualViewport.removeEventListener('resize', this.onReposition);
+      visualViewport.removeEventListener('resize', this.onViewportResize);
       visualViewport.removeEventListener('scroll', this.onReposition);
     }
     p.classList.remove('is-open');
@@ -339,6 +388,39 @@
     if (reducedMotion) hide(); else setTimeout(hide, 140);
     if (this.opts.onClose) this.opts.onClose(reason);
   };
+  function visibleArea() {
+    var vv = window.visualViewport;
+    return {
+      top: vv ? vv.offsetTop : 0, left: vv ? vv.offsetLeft : 0,
+      height: vv ? vv.height : window.innerHeight, width: vv ? vv.width : document.documentElement.clientWidth
+    };
+  }
+  /*
+    Phones: the list always opens under its field. With the keyboard up there is little room left under the
+    field, so scroll the page until the field (with its label) sits just under the top of what is visible.
+    Returns true when it scrolled (the scroll event then repositions the panel).
+  */
+  Popup.prototype.makeRoom = function () {
+    var v = visibleArea();
+    if (v.width >= 640) return false;
+    var anchor = this.opts.anchor, r = anchor.getBoundingClientRect();
+    var need = Math.min(300, Math.max(200, Math.round(v.height * 0.5)));
+    if (v.top + v.height - r.bottom - 14 >= need) return false;
+    var field = anchor.closest ? anchor.closest('.field') : null;
+    var top = field ? Math.min(field.getBoundingClientRect().top, r.top) : r.top;
+    var cover = 0;   // a fixed bar at the top of the page that is visible right now
+    var nav = document.querySelector('.nav-wrap');
+    if (nav && getComputedStyle(nav).position === 'fixed') cover = Math.max(0, nav.getBoundingClientRect().bottom - v.top);
+    var delta = Math.round(top - (v.top + cover + 10));
+    if (delta < 8) return false;
+    // Jump, don't glide: the page has scroll-behavior: smooth, and a gliding scroll would place the list
+    // with the old geometry first (above the field) and be cut short when the keyboard opens.
+    var root = document.documentElement, was = root.style.scrollBehavior, before = window.scrollY;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(window.scrollX, before + delta);
+    root.style.scrollBehavior = was;
+    return window.scrollY !== before;
+  };
   Popup.prototype.position = function () {
     var p = this.panel, r = this.opts.anchor.getBoundingClientRect();
     var vv = window.visualViewport;
@@ -348,7 +430,8 @@
     var desired = small ? Math.round(Math.min(440, Math.max(260, vH * 0.6))) : (this.opts.desktopHeight || 360);
     var below = vTop + vH - r.bottom - gap - margin;
     var above = r.top - vTop - gap - margin;
-    var up = below < Math.min(desired, 260) && above > below;
+    // Phones: under the field unless there is really no room (makeRoom() normally provides it).
+    var up = small ? below < 150 && above > below : below < Math.min(desired, 260) && above > below;
     var maxH = Math.max(150, Math.min(desired, up ? above : below));
     var width = Math.min(Math.max(r.width, small ? 0 : (this.opts.minWidth || 320)), vW - margin * 2);
     var left = Math.min(Math.max(r.left, vLeft + margin), vLeft + vW - margin - width);
@@ -966,24 +1049,64 @@
     this.live = el('span', { class: 'tmpick-sr', 'aria-live': 'polite' });
     this.hint.parentNode.insertBefore(this.live, this.hint.nextSibling);
     var self = this;
-    input.addEventListener('input', function () { self.serverError = false; self.update(); });
+    if (kind === 'email') this.buildSuggestion();
+    input.addEventListener('input', function () { self.serverError = false; self.serverKind = ''; self.hideSuggestion(); self.update(); });
     input.addEventListener('blur', function () {
       if (input.value.trim()) self.touched = true;
       self.commit();
       self.update();
+      self.offerSuggestion();
     });
     // Enter submits the form, and the browser checks type=url/email before our submit handler runs: tidy the value first
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { self.commit(); self.update(); } });
     input.addEventListener('invalid', function () { self.touched = true; self.forceRequired = true; self.update(); });
     this.update();
   }
+  // "Did you mean name@gmail.com?" under the field, with the corrected address as a button.
+  TextField.prototype.buildSuggestion = function () {
+    var self = this, t = this.t;
+    this.suggestBtn = el('button', { type: 'button', class: 'tmemail-suggest-btn' });
+    this.suggestion = el('p', { class: 'tmpick-hint tmemail-suggest', hidden: true }, [t.suggest[0], this.suggestBtn, t.suggest[1]]);
+    this.hint.parentNode.insertBefore(this.suggestion, this.hint.nextSibling);
+    this.suggestBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep focus where it is
+    this.suggestBtn.addEventListener('click', function () {
+      var from = self.input.value, to = self.suggested;
+      if (!to) return;
+      self.input.value = to;
+      self.hideSuggestion();
+      self.serverError = false; self.serverKind = '';
+      self.touched = true;
+      self.update();
+      self.input.dispatchEvent(new CustomEvent('tm-email-corrected', { detail: { from: from, to: to } }));
+      self.input.focus({ preventScroll: true });
+      self.live.textContent = self.input.value;
+    });
+  };
+  TextField.prototype.offerSuggestion = function () {
+    if (!this.suggestion) return;
+    var s = T.suggestEmail(this.input.value);
+    if (!s) { this.hideSuggestion(); return; }
+    var local = s.email.slice(0, s.email.length - s.domain.length);
+    this.suggested = s.email;
+    this.suggestBtn.textContent = '';
+    this.suggestBtn.appendChild(document.createTextNode(local));
+    this.suggestBtn.appendChild(el('strong', { text: s.domain }));
+    this.suggestBtn.setAttribute('aria-label', fill(this.t.suggestUse, { email: s.email }));
+    this.suggestion.hidden = false;
+    this.live.textContent = this.t.suggest[0] + s.email + this.t.suggest[1];
+  };
+  TextField.prototype.hideSuggestion = function () {
+    if (!this.suggestion) return;
+    this.suggestion.hidden = true;
+    this.suggested = '';
+  };
   TextField.prototype.commit = function () {
     var r = this.k.check(this.input.value);
     if (r.valid && this.input.value !== r[this.k.out]) this.input.value = r[this.k.out];
   };
   TextField.prototype.update = function () {
     var r = this.k.check(this.input.value);
-    var msg = this.serverError ? this.t.errors.server : (r.valid ? '' : this.t.errors[r.error] || this.t.errors.invalid);
+    var msg = this.serverError ? (this.t.errors[this.serverKind] || this.t.errors.server) : (r.valid ? '' : this.t.errors[r.error] || this.t.errors.invalid);
     this.input.setCustomValidity(msg);
     // an empty required field is only flagged once the form was submitted, not when tabbing past it
     var showError = !!msg && (this.touched || this.serverError) && !(r.error === 'required' && !this.forceRequired && !this.serverError);
@@ -1000,9 +1123,12 @@
     this.commit();
     return this.update();
   };
-  TextField.prototype.showServerError = function () {
+  // kind: 'noMail' when the domain cannot receive email; otherwise the general message.
+  TextField.prototype.showServerError = function (kind) {
     this.serverError = true; this.touched = true;
+    this.serverKind = typeof kind === 'string' ? kind : '';
     this.update();
+    this.offerSuggestion();
     this.input.focus();
   };
   Object.defineProperty(TextField.prototype, 'value', { get: function () { var r = this.k.check(this.input.value); return r.valid ? r[this.k.out] : ''; } });
@@ -1016,6 +1142,74 @@
       }
     };
   }
+
+  // ================================================================== "Confirm email"
+  // <input data-email-confirm="workEmail">: the same address typed a second time (compared without case).
+  function ConfirmField(input) {
+    this.input = input;
+    this.id = 'tmconfirm' + (++uid);
+    this.t = I18N[pickLang(input)].confirm;
+    this.main = document.getElementById(input.getAttribute('data-email-confirm'));
+    this.touched = false;
+    this.forceRequired = false;
+    input.setAttribute('type', 'email');
+    input.setAttribute('inputmode', 'email');
+    input.setAttribute('maxlength', '254');
+    input.setAttribute('autocapitalize', 'none');
+    input.setAttribute('spellcheck', 'false');
+    input.classList.add('tmtext-input', 'tmconfirm-input');
+    this.hint = el('p', { class: 'tmpick-hint tmconfirm-hint', id: this.id + '-hint', hidden: true });
+    input.parentNode.insertBefore(this.hint, input.nextSibling);
+    var describedBy = (input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+    describedBy.push(this.hint.id);
+    input.setAttribute('aria-describedby', describedBy.join(' '));
+    this.live = el('span', { class: 'tmpick-sr', 'aria-live': 'polite' });
+    this.hint.parentNode.insertBefore(this.live, this.hint.nextSibling);
+    var self = this;
+    input.addEventListener('input', function () { self.update(); });
+    input.addEventListener('blur', function () {
+      if (input.value.trim()) { self.touched = true; input.value = input.value.trim(); }
+      self.update();
+    });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { self.touched = true; self.update(); } });
+    input.addEventListener('invalid', function () { self.touched = true; self.forceRequired = true; self.update(); });
+    if (this.main) {
+      this.main.addEventListener('input', function () { if (self.touched) self.update(); });
+      this.main.addEventListener('blur', function () { if (self.touched) self.update(); });
+      // the typo fix under the first field also fixes this one when it held the same typo
+      this.main.addEventListener('tm-email-corrected', function (e) {
+        if (T.sameEmail(input.value, e.detail.from)) input.value = e.detail.to;
+        if (self.touched) self.update();
+      });
+    }
+    this.update();
+  }
+  ConfirmField.prototype.update = function () {
+    var v = this.input.value.trim(), main = this.main ? this.main.value.trim() : '';
+    var error = !v ? 'required' : (main && !T.sameEmail(v, main) ? 'mismatch' : '');
+    var msg = error ? this.t.errors[error] : '';
+    this.input.setCustomValidity(msg);
+    var showError = !!msg && this.touched && !(error === 'required' && !this.forceRequired);
+    var showMatch = !error && this.touched && !!main;
+    this.input.classList.toggle('is-invalid', showError);
+    this.input.setAttribute('aria-invalid', showError ? 'true' : 'false');
+    this.hint.hidden = !(showError || showMatch);
+    this.hint.textContent = showError ? msg : (showMatch ? this.t.match : '');
+    this.hint.classList.toggle('is-error', showError);
+    this.hint.classList.toggle('is-valid', showMatch);
+    announceError(this, msg, showError);
+    return !error;
+  };
+  ConfirmField.prototype.validate = function (opts) {
+    if (opts && opts.show) { this.touched = true; this.forceRequired = true; }
+    this.input.value = this.input.value.trim();
+    return this.update();
+  };
+  ConfirmField.prototype.reset = function () {
+    this.input.value = '';
+    this.touched = false; this.forceRequired = false;
+    this.update();
+  };
 
   // ------------------------------------------------------------------ public API
   function enhancer(Ctor, key) {
@@ -1033,4 +1227,5 @@
   window.TMCityField = enhancer(CityField, '_tmcity');
   window.TMUrlField = textEnhancer('url');
   window.TMEmailField = textEnhancer('email');
+  window.TMEmailConfirm = enhancer(ConfirmField, '_tmconfirm');
 })();

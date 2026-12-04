@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a0a0d" />
   <meta name="description" content="Private Target Media Monitor dashboard access." />
   <title>Your dashboard — Target Media Analytics</title>
-  <link rel="stylesheet" href="styles.css?v=20261204d" />
+  <link rel="stylesheet" href="styles.css?v=20261205" />
   <style>
     [hidden]{display:none!important}
     body{min-height:100vh}
@@ -406,6 +406,7 @@
             <button class="btn btn-primary" type="button" id="payButton">Pay securely</button>
           </div>
         </div>
+        <div id="accountEmail" hidden></div>
         <p class="account-status" id="accountStatus" role="status" aria-live="polite"></p>
         <div class="account-actions">
           <span class="account-help">Questions? <a href="index.html#contact">Contact us</a></span>
@@ -671,7 +672,9 @@
     </section>
   </main>
 
-  <script src="account-client.js?v=2" defer></script>
-  <script src="dashboard.js?v=pricing-20261204" defer></script>
+  <script src="account-client.js?v=3" defer></script>
+  <script src="email-check.js?v=20261205" defer></script>
+  <script src="email-change.js?v=20261205" defer></script>
+  <script src="dashboard.js?v=20261205" defer></script>
 </body>
 </html>

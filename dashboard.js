@@ -481,10 +481,23 @@
       document.querySelectorAll('input[name="payPlan"]').forEach(input => { input.disabled = !payment.available; });
       if (!payment.available && !statusText) statusText = "Online payment is being set up. Please check back soon or contact us.";
     }
+    renderEmailChange(a);
     const status = byId("accountStatus");
     status.textContent = statusText || "";
     status.classList.toggle("warning", Boolean(warning));
     showOnly(accountView);
+  }
+
+  // Until the payment: where our emails go ("sa•••@gmail.com"), with "Wrong address? Change it".
+  let emailChange = null;
+  function renderEmailChange(a) {
+    const box = byId("accountEmail");
+    if (!box) return;
+    const show = Boolean(window.TMEmailChange) && a.canChangeEmail === true && Boolean(a.emailHint);
+    box.hidden = !show;
+    if (!show) return;
+    if (emailChange) emailChange.setAddress(a.emailHint);
+    else emailChange = window.TMEmailChange.mount(box, { lead: "Our emails go to", address: a.emailHint });
   }
 
   function renderPlanStrip(a, message, warning) {

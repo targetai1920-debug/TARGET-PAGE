@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0a0a0d">
   <meta name="description" content="Apply for Target Media Analytics Monitor so we can review whether your location is a suitable fit.">
   <title>Apply for Monitor — Target Media Analytics</title>
-  <link rel="stylesheet" href="styles.css?v=20261204d">
-  <link rel="stylesheet" href="form-pickers.css">
+  <link rel="stylesheet" href="styles.css?v=20261205">
+  <link rel="stylesheet" href="form-pickers.css?v=20261205">
   <style>
     /* page-specific: apply.html */
     .hero{padding:126px 0 34px}
@@ -53,11 +53,12 @@
           <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" autocomplete="name" required placeholder="e.g. Alex de Vries"></div>
           <div class="field"><label for="businessName">Business name</label><input id="businessName" name="businessName" autocomplete="organization" required placeholder="e.g. Northside Barbers"></div>
           <div class="field"><label for="workEmail">Work email</label><input id="workEmail" name="workEmail" type="email" inputmode="email" autocomplete="email" required placeholder="name@business.nl" data-email-field></div>
+          <div class="field"><label for="workEmailConfirm">Confirm work email</label><input id="workEmailConfirm" type="email" inputmode="email" autocomplete="email" required placeholder="Type it again" data-email-confirm="workEmail"></div>
           <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="6 12345678" data-phone-intl data-default-country="NL"></div>
           <div class="field"><label for="contactMethod">Preferred contact</label><select id="contactMethod" name="contactMethod" required><option value="">Choose one</option><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>
           <div class="field"><label for="businessType">Business type</label><input id="businessType" name="businessType" required placeholder="e.g. Barber shop"></div>
-          <div class="field"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://..." data-url-field></div>
           <div class="field"><label for="locations">Number of locations</label><input id="locations" name="locations" type="number" min="1" inputmode="numeric" value="1" required></div>
+          <div class="field full"><label for="website">Website or Instagram <span class="optional">optional</span></label><input id="website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://..." data-url-field></div>
         </div>
       </section>
 
@@ -128,8 +129,9 @@
           <li>Choose your installation date</li>
           <li>Open your dashboard after installation</li>
         </ul>
+        <div id="emailChange"></div>
         <div class="access-code-foot">
-          <p><strong>Keep this code safe: it is your account.</strong> We have also emailed it to you.</p>
+          <p><strong>Keep this code safe: it is your account.</strong> You need it to follow your application, pay and book your installation.</p>
           <a class="btn btn-primary" href="dashboard.html">Check your status <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -161,8 +163,11 @@
 
   <script src="vendor/libphonenumber-max.js"></script>
   <script src="nl-places.js"></script>
-  <script src="form-pickers-logic.js"></script>
-  <script src="form-pickers.js"></script>
+  <script src="email-check.js?v=20261205"></script>
+  <script src="form-pickers-logic.js?v=20261205"></script>
+  <script src="form-pickers.js?v=20261205"></script>
+  <script src="account-client.js?v=3"></script>
+  <script src="email-change.js?v=20261205"></script>
   <script>
     const q=(s,r=document)=>r.querySelector(s);
     const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -183,6 +188,7 @@
     const cityField=window.TMCityField?TMCityField.enhance(q('#city')):null;
     const websiteField=window.TMUrlField?TMUrlField.enhance(q('#website')):null;
     const emailField=window.TMEmailField?TMEmailField.enhance(q('#workEmail')):null;
+    const emailConfirm=window.TMEmailConfirm?TMEmailConfirm.enhance(q('#workEmailConfirm')):null;
     let submitting=false;
 
     const SUBMIT_ERRORS={
@@ -191,6 +197,7 @@
       too_many_requests:'Too many attempts in a short time. Please wait a few minutes and try again. Your details are still filled in.',
       invalid_phone:'Please check your phone number and try again.',
       invalid_email:'Please check your work email address and try again.',
+      email_domain:'Email cannot be delivered to this address. Please check the part after the @ and try again.',
       invalid_website:'Please check the website or Instagram link and try again.',
       missing_required_fields:'Some required details are missing. Please check the form and try again.',
       fallback:'We could not register your application right now. Your details are still filled in. Please try again in a moment or contact us directly.'
@@ -212,9 +219,31 @@
 
     // The personal access code: shown once here, and emailed. It is the customer's account.
     function showAccessCode(code){
-      if(typeof code!=='string'||!/^TM-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code))return;
+      if(typeof code!=='string'||!/^TM-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code))return false;
       q('#accessCode').textContent=code;
       q('#accessCodeBox').hidden=false;
+      return true;
+    }
+    // Where the code was emailed, with "Wrong address? Change it": the address can be corrected without
+    // applying again. The new code replaces the one shown here.
+    function offerEmailChange(address){
+      if(!window.TMEmailChange||q('#accessCodeBox').hidden)return;
+      TMEmailChange.mount(q('#emailChange'),{
+        lead:'We emailed your code to',
+        address,
+        showCode:false,
+        // Always with the code on this screen, so the change is made on this application.
+        signIn:()=>TMAccount.signIn(q('#accessCode').textContent),
+        onChanged:result=>{
+          if(!showAccessCode(result.approvalCode))return;
+          const box=q('#accessCodeBox');
+          box.classList.remove('is-renewed');
+          void box.offsetWidth;
+          box.classList.add('is-renewed');
+          q('#accessCodeCopied').textContent='This is your new access code. The previous one no longer works.';
+          q('#copyLabel').textContent='Copy code';
+        }
+      });
     }
     q('#copyAccessCode').addEventListener('click',async()=>{
       const code=q('#accessCode').textContent;
@@ -244,6 +273,7 @@
       if(cityField)cityField.validate({show:true});
       if(websiteField)websiteField.validate({show:true});
       if(emailField)emailField.validate({show:true});
+      if(emailConfirm)emailConfirm.validate({show:true});
       if(!appForm.reportValidity())return;
 
       const objectives=qa('input[name="objectives"]:checked',appForm).map(x=>x.value);
@@ -291,6 +321,7 @@
         registered=true;
         appForm.hidden=true;
         showAccessCode(data.approvalCode);
+        offerEmailChange(payload.workEmail);
         showSuccess();
       }catch(err){
         const code=err&&err.code||'fallback';
@@ -298,6 +329,7 @@
         if(code==='invalid_phone'&&phoneField)phoneField.showServerError();
         if(code==='invalid_website'&&websiteField)websiteField.showServerError();
         if(code==='invalid_email'&&emailField)emailField.showServerError();
+        if(code==='email_domain'&&emailField)emailField.showServerError('noMail');
       }finally{
         clearTimeout(slowTimer);
         if(!registered){

@@ -185,7 +185,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .menu-btn.open span:after{top:0;transform:rotate(-45deg)}
 
 /* ---------- forms (apply / approval / schedule share these) ---------- */
-.field{display:grid;gap:7px}
+.field{display:grid;gap:7px;align-content:start}
 .field.full{grid-column:1/-1}
 .field label,.choice-fieldset legend,.approval-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
 .field input,.field select,.field textarea{
@@ -440,3 +440,44 @@ footer{padding:30px 0 46px;color:var(--sub);font-size:11px}
   .compare-visual{grid-template-columns:1fr}
   .compare-arrow{transform:rotate(90deg);margin:auto}
 }
+
+/* ---------- email addresses: "Did you mean …?" (form-pickers.js) and "Wrong address? Change it" (email-change.js) ---------- */
+/* "Did you mean name@gmail.com?" under the email field */
+.tmemail-suggest{color:var(--text)}
+.tmemail-suggest-btn{
+  appearance:none;border:0;background:none;margin:0;padding:0;font:inherit;color:var(--accent-2);cursor:pointer;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;border-radius:4px;word-break:break-all;
+}
+.tmemail-suggest-btn strong{font-weight:700}
+.tmemail-suggest-btn:hover{color:var(--text)}
+.tmemail-suggest-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+@media (pointer:coarse){.tmemail-suggest{font-size:14px;padding:4px 0}.tmemail-suggest-btn{padding:6px 0}}
+.email-change{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:left}
+.email-change-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.email-change-icon{display:inline-flex;align-self:center;color:var(--accent-2);margin-right:2px}
+.email-change-icon svg{width:18px;height:18px}
+.email-change-address{color:var(--text);word-break:break-all}
+.email-change-open{appearance:none;border:0;background:none;margin:0;padding:2px 0;font:inherit;font-weight:700;color:var(--accent-2);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.email-change-open:hover{color:var(--text)}
+.email-change-open:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:4px}
+.email-change-tip{margin:6px 0 0;color:var(--sub);font-size:12.5px;line-height:1.6}
+.email-change-form{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.02)}
+.email-change-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.email-change-note{margin:12px 0 0;color:var(--sub);font-size:12.5px;line-height:1.6}
+.email-change-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.email-change-status{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
+.email-change-status:empty{display:none}
+.email-change-status.good{color:var(--good)}
+.email-change-status.warning{color:#ff9ab0}
+.email-change-code{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;padding:12px 14px;border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft)}
+.email-change-code-label{flex-basis:100%;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.email-change-code-value{font-family:var(--mono);font-size:20px;letter-spacing:.08em;color:var(--text)}
+.email-change-code .btn{min-height:38px;padding:8px 14px}
+.email-change .tmpick-hint{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--sub)}
+.email-change .tmpick-hint.is-error{color:var(--danger)}
+.email-change .field input.is-invalid{border-color:rgba(255,146,172,.6)}
+@media (max-width:640px){.email-change-fields{grid-template-columns:1fr}}
+/* the access code after a change of address: a short glow so the new code is noticed */
+@keyframes tm-renewed{0%{box-shadow:0 0 0 0 rgba(169,156,255,.55)}100%{box-shadow:0 0 0 14px rgba(169,156,255,0)}}
+.access-code-box.is-renewed{animation:tm-renewed 1.2s var(--ease) 2}
+@media (prefers-reduced-motion:reduce){.access-code-box.is-renewed{animation:none}}

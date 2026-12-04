@@ -1,6 +1,6 @@
 /*
   Target Media — the customer's account in the browser.
-  Shared by index.html, dashboard.html and schedule.html.
+  Shared by index.html, apply.html, dashboard.html and schedule.html.
 
   The personal access code (TM-XXXX-XXXX) is sent once, to sign in. The browser then keeps only a
   short-lived session token from Render in sessionStorage (this tab only, gone when it closes).
@@ -104,6 +104,10 @@
     invalid_code: "That access code was not found or is no longer active. Check the code and try again.",
     session_required: "Your session has ended. Please sign in again with your access code.",
     invalid_email: "Please enter a valid email address.",
+    email_domain: "Email cannot be delivered to this address. Please check the part after the @.",
+    email_change_limit: "This address has been changed too often. Please contact us and we will correct it for you.",
+    email_change_closed: "The address can no longer be changed here after payment. Please contact us.",
+    email_change_unavailable: "Changing the address is not available yet. Please contact us and we will correct it for you.",
     payments_not_configured: "Online payment is being set up. Please try again later or contact us.",
     payment_not_possible: "A payment is not possible for this account right now.",
     invalid_plan: "Please choose how you want to pay: monthly or upfront.",
