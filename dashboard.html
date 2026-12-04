@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0a0a0d" />
   <meta name="description" content="Private Target Media Monitor dashboard access." />
-  <title>Your dashboard — Target Media</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Your dashboard — Target Media Analytics</title>
+  <link rel="stylesheet" href="styles.css?v=20261204d" />
   <style>
     [hidden]{display:none!important}
     body{min-height:100vh}
@@ -15,59 +15,76 @@
     .dashboard-copy h1{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-.04em;margin:18px 0 22px;max-width:760px}
     .dashboard-copy p{color:var(--muted);font-size:17px;line-height:1.72;max-width:610px;margin:0}
     .dashboard-note{margin-top:26px;padding:14px 16px;border-left:2px solid var(--accent-line);color:var(--sub);font-size:12.5px;line-height:1.7}
-    .access-card{border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--surface);padding:28px;box-shadow:var(--shadow)}
+    .access-card{padding:28px}
     .access-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
     .access-head b{font-size:15px}
     .access-fields{display:grid;gap:14px;margin-top:22px}
-    .access-fields label{display:grid;gap:7px;color:var(--muted);font-size:12px;font-weight:700}
-    .access-fields input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.025);padding:0 14px;color:var(--text)}
+    .access-fields label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+    .access-fields input{width:100%;min-height:50px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:rgba(8,8,12,.55);padding:0 14px;color:var(--text);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+    .access-fields input:focus{border-color:var(--accent-line);box-shadow:0 0 0 4px rgba(124,108,240,.10)}
     .access-fields input::placeholder{color:var(--sub)}
     .access-card .btn{width:100%;margin-top:18px}
     .access-foot{margin:16px 0 0;color:var(--sub);font-size:11.5px;line-height:1.6}
     .access-error{margin-top:12px;color:#ff9ab0;font-size:12px;line-height:1.5}
     .access-notice{margin:16px 0 0;padding:12px 14px;border:1px solid rgba(127,227,189,.28);border-radius:var(--radius-sm);background:rgba(127,227,189,.06);color:var(--text);font-size:12.5px;line-height:1.6}
-    .access-fields input.code-input{font-family:var(--mono);font-size:17px;letter-spacing:.08em;text-transform:uppercase}
-    .access-fields input.code-input::placeholder{text-transform:none;letter-spacing:.04em}
+    .access-fields input.code-input{font-family:var(--mono);font-size:18px;letter-spacing:.1em;text-transform:uppercase}
+    .access-fields input.code-input::placeholder{text-transform:none;letter-spacing:.04em;font-size:15px}
     .link-button{border:0;padding:0;background:none;color:var(--accent-2);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
     .lost-code{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
     .lost-code .btn{margin-top:12px}
     .lost-status{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
 
     /* account status (before the dashboard opens) */
-    .account-view{width:min(760px,calc(100% - 40px));margin:auto}
-    .account-card{border:1px solid var(--line-strong);border-radius:var(--radius-lg);background:var(--surface);padding:clamp(22px,4vw,38px);box-shadow:var(--shadow)}
-    .account-card h1{font-size:clamp(30px,4.6vw,46px);line-height:1.04;letter-spacing:-.035em;margin:16px 0 14px}
+    .account-view{width:min(780px,calc(100% - 40px));margin:auto}
+    .account-card{padding:clamp(24px,4.4vw,44px)}
+    .account-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .account-card h1{font-size:clamp(32px,4.8vw,50px);line-height:1.03;letter-spacing:-.04em;margin:20px 0 14px;max-width:640px}
     .account-card h1:focus{outline:none}
-    .account-card > p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.7}
-    .account-business{display:block;color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:18px}
-    .account-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 0;padding:0;counter-reset:step}
-    .account-steps li{counter-increment:step;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--sub);font-size:12px;font-weight:700}
-    .account-steps li::before{content:counter(step) ". "}
-    .account-steps li.done{color:var(--good);border-color:rgba(127,227,189,.28);background:rgba(127,227,189,.05)}
-    .account-steps li[aria-current="step"]{color:var(--text);border-color:var(--accent-line);background:var(--accent-soft)}
-    .account-pay{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:26px;padding:20px;border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft)}
-    .account-pay b{display:block;font-family:var(--mono);font-size:30px;letter-spacing:-.03em}
-    .account-pay span{display:block;color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:4px}
-    .account-pay .btn{white-space:nowrap}
-    .account-fine{margin:12px 0 0;color:var(--sub);font-size:11.5px;line-height:1.6}
-    .account-status{min-height:1.6em;margin:14px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+    .account-message{margin:0;color:var(--muted);font-size:15.5px;line-height:1.7;max-width:620px}
+    .account-card .info-chips{margin-top:20px}
+    .account-next{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .account-next li{padding:15px 16px;border-radius:var(--radius-md)}
+    .account-next b{display:block;font-size:13.5px;letter-spacing:-.01em}
+    .account-next span{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;line-height:1.55}
+    .account-next small{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--accent-2);margin-bottom:8px}
+
+    .account-pay{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;margin-top:30px;padding:24px;border:1px solid var(--accent-line);border-radius:var(--radius-md);
+      background:radial-gradient(520px circle at 0% 0%,rgba(124,108,240,.22),transparent 62%),rgba(10,10,16,.40);box-shadow:inset 0 1px rgba(255,255,255,.06)}
+    .pay-plan{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:800;letter-spacing:-.01em}
+    .pay-plan small{font-size:12.5px;font-weight:600;color:var(--muted)}
+    .pay-price{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
+    .pay-price b{font-family:var(--mono);font-size:clamp(38px,5vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1}
+    .pay-price span{color:var(--muted);font-size:13px}
+    .pay-terms{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}
+    .pay-side{display:grid;gap:10px;justify-items:stretch;min-width:220px}
+    .pay-side .btn{white-space:nowrap}
+    .account-fine{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;color:var(--sub);font-size:11.5px;line-height:1.5;text-align:center}
+    .account-fine svg{width:13px;height:13px;flex:0 0 auto;color:var(--good)}
+    .account-status{min-height:1.6em;margin:16px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+    .account-status:empty{min-height:0;margin:0}
     .account-status.warning{color:#ff9ab0}
-    .account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+    .account-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+    .account-help{color:var(--sub);font-size:12.5px}
+    .account-help a{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px}
 
     /* plan strip above the metrics */
-    .plan-strip{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);padding:16px 18px;margin-bottom:22px}
-    .plan-strip strong{display:block;font-size:14px}
-    .plan-strip span{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:3px}
+    .plan-strip{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:20px 22px;margin-bottom:26px}
+    .plan-strip .kicker{margin-bottom:8px}
+    .plan-strip strong{display:block;font-size:17px;letter-spacing:-.02em}
+    .plan-strip .info-chips{margin-top:12px}
     .plan-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
     .plan-actions .btn{white-space:nowrap}
     .plan-message{grid-column:1 / -1;margin:0;color:var(--good);font-size:12.5px}
     .plan-message:empty{display:none}
     .plan-message.warning{color:#ff9ab0}
     @media(max-width:700px){
-      .account-steps{grid-template-columns:1fr 1fr}
+      .account-next{grid-template-columns:1fr}
       .account-pay,.plan-strip{grid-template-columns:1fr}
+      .pay-side{min-width:0}
       .account-pay .btn,.plan-actions .btn{width:100%}
       .plan-actions{justify-content:flex-start}
+      .account-actions{flex-direction:column-reverse;align-items:stretch;text-align:center}
+      .account-actions .btn{width:100%}
     }
 
     .client-app{width:min(1240px,calc(100% - 40px));margin:auto}
@@ -253,15 +270,30 @@
       .support-strip .btn{width:100%}
     }
 
+    /* metric panels: the same frosted cards as the home page */
+    .metric-card,.trend-panel,.insight-panel,.summary-panel,.support-panel,.historical-panel{
+      border-color:rgba(200,190,255,.14);
+      background:linear-gradient(145deg,rgba(35,32,49,.62),rgba(16,16,23,.60));
+      -webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%);
+      box-shadow:0 16px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.06)}
+    @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+      .metric-card,.trend-panel,.insight-panel,.summary-panel,.support-panel,.historical-panel{background-color:#1a1922}
+    }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="glow-wrap"><i class="glow-a"></i></div>
+    <div class="glow-wrap"><i class="glow-b"></i></div>
+    <div class="glow-wrap"><i class="glow-c"></i></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
   <header class="nav-wrap">
     <nav class="nav" aria-label="Primary navigation">
-      <a class="brand" href="index.html" aria-label="Target Media home">
+      <a class="brand" href="index.html" aria-label="Target Media Analytics home">
         <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416.44"><path d="M783.56 268.45l-2.3-5.73-8.03-4.59h-61.95l-25.24 5.73-29.83 17.21-51.62 48.18-33.27 26.39-42.45 24.09-24.09 8.03-40.15 5.74-29.83-1.15-42.45-8.03-24.09-9.18 17.21 11.48 21.8 10.32 41.3 11.47 19.5 2.3h30.97l28.68-4.59 29.83-10.33 37.86-21.79 28.68-22.95 39.01-36.71 27.53-19.5 22.95-9.18 16.06-3.44h42.44l10.33-6.89zM252.39 243.21l17.21 33.27 25.24 30.98 19.5 10.32h16.06l19.5-10.32 64.25-67.69 12.62-6.88 95.22-3.44 5.73-8.04v-30.97l5.74-5.74h120.46l4.59 5.74v32.12l8.03 8.03h328.11l11.47 8.03h178.97l11.47-6.88 2.29-16.06-14.91-12.62h-176.67l-11.48 6.88-310.9 1.15-8.03-8.03v-30.98l-9.17-8.03H518.55l-10.33 9.18v30.98l-6.88 6.88H279.92l-18.35 10.32-9.18 21.8zM536.9 123.9l-73.42-36.71-8.03-25.24-13.77-22.94-16.06-16.07-25.24-14.91-25.24-6.88L352.2 0l-21.8 3.44-25.24 10.33-28.68 24.09-12.62 18.35-10.32 33.27v47.04l-35.57 43.59-36.71 1.15-52.77 16.06-51.63 32.13-37.85 40.15-16.07 24.09-18.35 42.45L0 365.97l4.59 36.71 16.06 12.62 16.06-4.59 37.86-100.96 25.24-37.86 35.56-35.56 21.8-14.92 36.71-14.91 26.39-1.15 18.35 10.33-4.59-21.8 29.83-35.56h13.77l5.74-5.74v-49.33l8.03-11.47 18.35-3.44 16.06 4.59 92.93 53.92 26.38 10.32 18.36 1.15 24.09-5.74z" fill="currentColor"/></svg></span>
-        <span class="brand-name">Target Media</span>
+        <span class="brand-name">Target Media Analytics</span>
       </a>
       <div class="nav-actions">
         <a class="btn btn-ghost" href="index.html">Back to site</a>
@@ -273,13 +305,13 @@
   <main id="main" class="dashboard-shell">
     <div class="container login-grid" id="loginView">
       <section class="dashboard-copy">
-        <span class="kicker"><i class="proof-dot" aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:var(--accent-2);display:inline-block"></i> Client access</span>
+        <span class="kicker"><i class="kicker-dot" aria-hidden="true"></i> Client access</span>
         <h1>See your storefront metrics, <span class="gradient-text">clearly and confidently.</span></h1>
         <p>Monitor turns storefront activity into a simple view of traffic, attention, stopping behavior and how those patterns change over time.</p>
         <div class="dashboard-note"><strong>One code, one account.</strong> Sign in with the personal access code you received when you applied. Before your Monitor is active, this page shows where your application stands; after payment and installation, it shows your metrics.</div>
       </section>
 
-      <section class="access-card" aria-labelledby="access-title">
+      <section class="access-card glass-card surface-edge" aria-labelledby="access-title">
         <div class="access-head">
           <b id="access-title">Your account</b>
           <span class="status-pill status-pill--available">Access code</span>
@@ -308,38 +340,55 @@
     </div>
 
     <section class="account-view" id="accountView" hidden aria-labelledby="accountTitle">
-      <div class="account-card">
-        <span class="status-pill" id="accountPill">Your account</span>
+      <div class="account-card glass-card surface-edge">
+        <div class="account-top">
+          <span class="kicker"><i class="kicker-dot" aria-hidden="true"></i>Your account</span>
+          <span class="status-pill" id="accountPill"><i aria-hidden="true"></i><span id="accountPillText">Your account</span></span>
+        </div>
         <h1 id="accountTitle" tabindex="-1">Loading your account…</h1>
-        <p id="accountMessage"></p>
-        <strong class="account-business" id="accountBusiness"></strong>
-        <ol class="account-steps" id="accountSteps" aria-label="Your progress">
-          <li data-step="applied">Applied</li>
-          <li data-step="approved">Approved</li>
-          <li data-step="paid">Paid</li>
-          <li data-step="installed">Installed</li>
+        <p class="account-message" id="accountMessage"></p>
+        <div class="info-chips">
+          <span class="info-chip" id="accountBusinessChip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="accountBusiness"></span></span>
+        </div>
+        <ol class="progress-track" id="accountSteps" aria-label="Your progress">
+          <li data-step="applied"><span class="track-node" aria-hidden="true"></span><span>Applied<span class="sr-only" data-state></span></span></li>
+          <li data-step="approved"><span class="track-node" aria-hidden="true"></span><span>Approved<span class="sr-only" data-state></span></span></li>
+          <li data-step="paid"><span class="track-node" aria-hidden="true"></span><span>Paid<span class="sr-only" data-state></span></span></li>
+          <li data-step="installed"><span class="track-node" aria-hidden="true"></span><span>Installed<span class="sr-only" data-state></span></span></li>
+        </ol>
+        <ol class="account-next" id="accountNext" hidden aria-label="What happens next">
+          <li class="glass-quiet"><small>01</small><b>We review your location</b><span>We check that Monitor can be installed and measured sensibly.</span></li>
+          <li class="glass-quiet"><small>02</small><b>You hear from us</b><span>Our decision arrives by email and appears on this page.</span></li>
+          <li class="glass-quiet"><small>03</small><b>Pay and pick a date</b><span>Once approved, you pay securely and choose your installation time.</span></li>
         </ol>
         <div class="account-pay" id="accountPay" hidden>
           <div>
-            <b id="accountPrice">€437</b>
-            <span id="accountPlan">Monitor plan · 3 months · standard installation included</span>
+            <div class="pay-plan">Monitor <small>· <span id="accountMonths">3</span>-month plan</small></div>
+            <div class="pay-price"><b id="accountPrice">€437</b><span>per location</span></div>
+            <span class="pay-terms" id="accountPlan">Standard installation and initial configuration included.</span>
           </div>
-          <button class="btn btn-primary" type="button" id="payButton">Pay securely</button>
+          <div class="pay-side">
+            <button class="btn btn-primary" type="button" id="payButton">Pay securely</button>
+            <p class="account-fine" id="accountFine" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure payment by Stripe. We never see your card details.</p>
+          </div>
         </div>
-        <p class="account-fine" id="accountFine" hidden>You will continue on Stripe's secure payment page. We never see your card details.</p>
         <p class="account-status" id="accountStatus" role="status" aria-live="polite"></p>
         <div class="account-actions">
+          <span class="account-help">Questions? <a href="index.html#contact">Contact us</a></span>
           <button class="btn btn-ghost" type="button" id="accountRefresh">Refresh status</button>
         </div>
       </div>
     </section>
 
     <section class="client-app" id="clientApp" hidden aria-label="Monitor client dashboard">
-      <section class="plan-strip" id="planStrip" aria-label="Your Monitor plan">
+      <section class="plan-strip glass-card surface-edge" id="planStrip" aria-label="Your Monitor plan">
         <div>
+          <span class="kicker"><i class="kicker-dot" aria-hidden="true"></i>Your Monitor plan</span>
           <strong id="planBusiness">Your Monitor plan</strong>
-          <span id="planPaidUntil"></span>
-          <span id="planInstallation"></span>
+          <div class="info-chips">
+            <span class="info-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7 10 17l-5-5"/></svg><span id="planPaidUntil"></span></span>
+            <span class="info-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span id="planInstallation"></span></span>
+          </div>
         </div>
         <div class="plan-actions">
           <a class="btn btn-primary" id="planSchedule" href="schedule.html" hidden>Choose installation date</a>
@@ -589,6 +638,6 @@
   </main>
 
   <script src="account-client.js?v=1" defer></script>
-  <script src="dashboard.js?v=account-20261204" defer></script>
+  <script src="dashboard.js?v=design-20261204" defer></script>
 </body>
 </html>

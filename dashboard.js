@@ -346,23 +346,23 @@
 
   const STATUS_COPY = {
     pending: {
-      pill: ["Under review", "status-pill--roadmap"],
-      title: "We are reviewing your application.",
+      pill: ["Under review", "status-pill--available"],
+      title: ["We are reviewing your ", "application."],
       message: "We check every location before payment. You will receive an email as soon as we have made a decision, and this page shows it too."
     },
     approved: {
       pill: ["Approved", "status-pill--live"],
-      title: "Congratulations, your application is approved.",
+      title: ["Congratulations, your application is ", "approved."],
       message: "Next step: complete the payment. Once paid, you choose the date and time of your installation."
     },
     rejected: {
       pill: ["Not approved", "status-pill--roadmap"],
-      title: "We cannot offer Monitor at this location.",
+      title: ["We cannot offer Monitor at this location.", ""],
       message: "Thank you for your interest. After reviewing the location, we are unfortunately unable to offer Monitor there at this time. No payment has been requested or charged. If your situation changes, you are welcome to apply again."
     },
     expired: {
       pill: ["Period ended", "status-pill--roadmap"],
-      title: "Your Monitor period has ended.",
+      title: ["Your Monitor period has ", "ended."],
       message: "Renew for another 3 months to keep your service and dashboard active."
     }
   };
@@ -379,23 +379,35 @@
 
   function showAccountView(a, statusText, warning) {
     const copy = STATUS_COPY[a.status] || STATUS_COPY.pending;
-    const pill = byId("accountPill");
-    pill.textContent = copy.pill[0];
-    pill.className = "status-pill " + copy.pill[1];
-    byId("accountTitle").textContent = copy.title;
+    byId("accountPill").className = "status-pill " + copy.pill[1];
+    byId("accountPillText").textContent = copy.pill[0];
+    const title = byId("accountTitle");
+    title.textContent = copy.title[0];
+    if (copy.title[1]) {
+      const accent = document.createElement("span");
+      accent.className = "gradient-text";
+      accent.textContent = copy.title[1];
+      title.append(accent);
+    }
     let message = copy.message;
     if (a.status === "expired" && a.paidUntil) message = `Your 3-month period ended on ${account.longDate(a.paidUntil)}. ` + message;
     byId("accountMessage").textContent = message;
-    byId("accountBusiness").textContent = [a.business, a.city].filter(Boolean).join(" · ");
+    const place = [a.business, a.city].filter(Boolean).join(" · ");
+    byId("accountBusiness").textContent = place;
+    byId("accountBusinessChip").hidden = !place;
 
     const done = stepsFor(a);
     const current = ["applied", "approved", "paid", "installed"].find(step => !done[step]);
     document.querySelectorAll("#accountSteps li").forEach(li => {
-      li.classList.toggle("done", Boolean(done[li.dataset.step]));
-      if (li.dataset.step === current && a.status !== "rejected") li.setAttribute("aria-current", "step");
+      const isDone = Boolean(done[li.dataset.step]);
+      const isCurrent = li.dataset.step === current && a.status !== "rejected";
+      li.classList.toggle("done", isDone);
+      if (isCurrent) li.setAttribute("aria-current", "step");
       else li.removeAttribute("aria-current");
+      li.querySelector("[data-state]").textContent = isDone ? " (done)" : "";
     });
     byId("accountSteps").hidden = a.status === "rejected";
+    byId("accountNext").hidden = a.status !== "pending";
 
     const payment = a.payment || {};
     const canPay = payment.possible === true;
@@ -403,7 +415,10 @@
     byId("accountFine").hidden = !canPay || !payment.available;
     if (canPay) {
       byId("accountPrice").textContent = account.price(payment);
-      byId("accountPlan").textContent = "Monitor plan · " + (payment.months || 3) + " months · standard installation included";
+      byId("accountMonths").textContent = String(payment.months || 3);
+      byId("accountPlan").textContent = a.status === "approved"
+        ? "Standard installation and initial configuration included."
+        : "Keeps your Monitor service and dashboard active for another " + (payment.months || 3) + " months.";
       const button = byId("payButton");
       button.textContent = a.status === "approved" ? "Pay securely" : "Renew 3 months";
       button.disabled = !payment.available;
@@ -417,12 +432,12 @@
 
   function renderPlanStrip(a, message, warning) {
     byId("planBusiness").textContent = [a.business, a.city].filter(Boolean).join(" · ") || "Your Monitor plan";
-    byId("planPaidUntil").textContent = a.paidUntil ? "Monitor plan · paid until " + account.longDate(a.paidUntil) : "Monitor plan · active";
+    byId("planPaidUntil").textContent = a.paidUntil ? "Paid until " + account.longDate(a.paidUntil) : "Active";
     const installation = a.installation || {};
     const scheduled = installation.scheduled && installation.date;
-    byId("planInstallation").textContent = installation.status === "Installed" ? "Installation: done" :
+    byId("planInstallation").textContent = installation.status === "Installed" ? "Installed" :
       scheduled ? `Installation: ${account.longDate(installation.date)}${installation.time ? " at " + installation.time : ""}` :
-      "Next step: choose the date and time of your installation.";
+      "Installation: not scheduled yet";
     byId("planSchedule").hidden = Boolean(scheduled) || installation.status === "Installed";
     const renew = byId("planRenew");
     renew.hidden = !(a.payment && a.payment.possible);

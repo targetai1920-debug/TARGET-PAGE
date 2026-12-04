@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a0a0d">
   <meta name="description" content="Apply for Target Media Analytics Monitor so we can review whether your location is a suitable fit.">
   <title>Apply for Monitor — Target Media Analytics</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261204d">
   <link rel="stylesheet" href="form-pickers.css">
   <style>
     /* page-specific: apply.html */
@@ -16,6 +16,8 @@
     .price-note{margin-top:18px;display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px}
     .price-dot{width:6px;height:6px;border-radius:50%;background:var(--good);margin-top:7px;flex:0 0 auto}
     .application-card{margin:30px 0 70px}
+    .application-success.is-standalone{margin-top:122px}
+    @media(max-width:680px){.application-success.is-standalone{margin-top:96px}}
   </style>
 </head>
 <body>
@@ -98,39 +100,61 @@
       </section>
     </form>
 
-    <section class="application-success surface-edge" id="applicationSuccess" data-reveal="scale" hidden tabindex="-1">
-      <span class="success-mark">✓</span>
-      <h2>Thank you for applying.</h2>
-      <p>We have received your Monitor application. We will review the location and email you as soon as we have made a decision.</p>
+    <section class="application-success glass-card surface-edge" id="applicationSuccess" data-reveal="scale" hidden tabindex="-1" aria-labelledby="successTitle">
+      <span class="success-mark" aria-hidden="true">✓</span>
+      <span class="kicker"><i class="kicker-dot" aria-hidden="true"></i>Application received</span>
+      <h2 id="successTitle">Thank you for <span class="gradient-text">applying.</span></h2>
+      <p class="success-lead">We have received your Monitor application. We will review the location and email you as soon as we have made a decision.</p>
+      <ol class="progress-track" aria-label="Your progress">
+        <li class="done"><span class="track-node" aria-hidden="true"></span><span>Applied<span class="sr-only"> (done)</span></span></li>
+        <li aria-current="step"><span class="track-node" aria-hidden="true"></span><span>Approved</span></li>
+        <li><span class="track-node" aria-hidden="true"></span><span>Paid</span></li>
+        <li><span class="track-node" aria-hidden="true"></span><span>Installed</span></li>
+      </ol>
+
       <div class="access-code-box" id="accessCodeBox" hidden>
-        <p class="access-code-label" id="accessCodeLabel">Your personal access code</p>
-        <div class="access-code-row">
+        <div class="access-code-head">
+          <p class="access-code-label" id="accessCodeLabel">Your personal access code</p>
+          <span class="status-pill status-pill--available"><i aria-hidden="true"></i>Your account</span>
+        </div>
+        <div class="access-code-field">
           <strong class="access-code" id="accessCode" aria-labelledby="accessCodeLabel"></strong>
-          <button type="button" class="btn" id="copyAccessCode">Copy code</button>
+          <button type="button" class="btn" id="copyAccessCode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copyLabel">Copy code</span></button>
         </div>
         <p class="access-code-copied" id="accessCodeCopied" role="status" aria-live="polite"></p>
-        <p class="access-code-note"><strong>Keep this code safe: it is your account.</strong> We have also emailed it to you. With it you can follow your application, pay once you are approved, choose your installation date and, after installation, open your dashboard.</p>
-        <a class="btn btn-primary" href="dashboard.html">Check your status</a>
+        <ul class="access-code-uses" aria-label="What you use this code for">
+          <li>Follow your application</li>
+          <li>Pay once you are approved</li>
+          <li>Choose your installation date</li>
+          <li>Open your dashboard after installation</li>
+        </ul>
+        <div class="access-code-foot">
+          <p><strong>Keep this code safe: it is your account.</strong> We have also emailed it to you.</p>
+          <a class="btn btn-primary" href="dashboard.html">Check your status <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-      <section id="intelligencePreview" aria-labelledby="intelligenceTitle" hidden style="margin-top:24px;padding:clamp(16px,4vw,28px);border:1px solid rgba(164,139,255,.28);border-radius:18px;background:linear-gradient(145deg,rgba(92,65,161,.23),rgba(22,18,35,.6))">
-        <h3 id="intelligenceTitle" style="margin:12px 0">Get more context for your storefront</h3>
-        <p id="intelligenceIntro" style="margin:0 auto 18px;text-align:center;text-wrap:balance">Get notified when Intelligence launches in your area.</p>
-        <dialog id="intelligenceReminder" aria-labelledby="reminderTitle" style="width:min(520px,calc(100% - 32px));max-height:85dvh;box-sizing:border-box;padding:clamp(20px,5vw,36px);border:1px solid #8570c2;border-radius:20px;background:#211933;color:#f5f2ff;box-shadow:0 20px 70px #080510">
-          <style>#intelligenceReminder::backdrop{background:rgba(9,6,16,.8)} #intelligenceReminder .hero-actions{justify-content:center;flex-wrap:wrap;margin-top:22px}</style>
-          <h3 id="reminderTitle">Intelligence launch alert</h3>
-          <p>Compare your storefront traffic with local trends. Don’t worry, no spam. Just one email when Intelligence launches in your area.</p>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" id="reminderNotify">Yes, notify me by email</button>
-            <button type="button" class="btn" id="reminderDecline" autofocus>No thanks</button>
-          </div>
-        </dialog>
-        <div class="hero-actions">
+
+      <section id="intelligencePreview" class="intel-card glass-quiet" aria-labelledby="intelligenceTitle" hidden>
+        <span class="status-pill status-pill--roadmap">Coming later</span>
+        <h3 id="intelligenceTitle">Get more context for your storefront</h3>
+        <p id="intelligenceIntro">Get notified when Intelligence launches in your area.</p>
+        <div class="action-row">
           <button type="button" class="btn btn-primary" id="previewNotify">Notify me by email</button>
           <button type="button" class="btn" id="previewDecline">No thanks</button>
         </div>
       </section>
-      <p id="previewResult" role="status"></p>
+      <p id="previewResult" class="preview-result" role="status"></p>
     </section>
+
+    <dialog id="intelligenceReminder" class="tm-dialog" aria-labelledby="reminderTitle" aria-describedby="reminderText">
+      <div class="dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+      <h3 id="reminderTitle">Intelligence launch alert</h3>
+      <p id="reminderText">Compare your storefront traffic with local trends. Don’t worry, no spam. Just one email when Intelligence launches in your area.</p>
+      <div class="action-row">
+        <button type="button" class="btn btn-primary" id="reminderNotify">Yes, notify me by email</button>
+        <button type="button" class="btn" id="reminderDecline" autofocus>No thanks</button>
+      </div>
+    </dialog>
   </main>
 
   <footer><div class="wrap footer-links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookie-policy.html">Cookie Policy</a><a href="refund-policy.html">Refund Policy</a><a href="accessibility.html">Accessibility</a></div></footer>
@@ -177,6 +201,15 @@
     }
     function submitError(code){const e=new Error(code);e.code=code;return e;}
 
+    // The result replaces the form and its introduction: the success card becomes the page.
+    function showSuccess(){
+      q('.hero').hidden=true;
+      appSuccess.classList.add('is-standalone');
+      appSuccess.hidden=false;
+      window.scrollTo({top:0,behavior:'instant'});
+      appSuccess.focus({preventScroll:true});
+    }
+
     // The personal access code: shown once here, and emailed. It is the customer's account.
     function showAccessCode(code){
       if(typeof code!=='string'||!/^TM-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code))return;
@@ -189,6 +222,10 @@
       try{
         await navigator.clipboard.writeText(code);
         status.textContent='Code copied. Keep it somewhere safe.';
+        const label=q('#copyLabel');
+        label.textContent='Copied';
+        clearTimeout(label._t);
+        label._t=setTimeout(()=>{label.textContent='Copy code';},2200);
       }catch{
         // No clipboard access: select the code so it can be copied by hand.
         const range=document.createRange();
@@ -255,8 +292,7 @@
         registered=true;
         appForm.hidden=true;
         showAccessCode(data.approvalCode);
-        appSuccess.hidden=false;
-        appSuccess.focus();
+        showSuccess();
       }catch(err){
         const code=err&&err.code||'fallback';
         showNote(SUBMIT_ERRORS[code]||SUBMIT_ERRORS.fallback,true);
@@ -276,35 +312,65 @@
   </script>
 
   <script>
+    // Intelligence launch alert (preview). Asked once: if the visitor says "No thanks", or tries to
+    // leave this page without answering, the same reminder appears first.
     (() => {
       const q = s => document.querySelector(s);
       const appSuccess = q('#applicationSuccess');
-      if(new URLSearchParams(location.search).get('preview')==='intelligence'){
+      const isPreview = new URLSearchParams(location.search).get('preview') === 'intelligence';
+      if(isPreview){
         q('#monitorApplication').hidden=true;
-        appSuccess.hidden=false;
+        showSuccess();
       }
       const invitation=q('#intelligencePreview');
-      const notify=q('#previewNotify');
-      const decline=q('#previewDecline');
       const reminder=q('#intelligenceReminder');
+      const title=q('#reminderTitle');
+      const result=q('#previewResult');
+      let answered=false;
+      let leaveTo='';        // where the visitor was going when the reminder interrupted them
+
       invitation.hidden=false;
-      q('#previewResult').textContent='Preview only — no application or email signup is sent.';
-      const finish=accepted=>{
+      result.textContent=isPreview
+        ? 'Preview only — no application or email signup is sent.'
+        : 'Preview only — no email signup is sent yet.';
+
+      const ask=(heading,href)=>{
+        title.textContent=heading;
+        leaveTo=href||'';
+        if(!reminder.open)reminder.showModal();
+      };
+      const finish=(accepted,{stay=false}={})=>{
+        answered=true;
         if(reminder.open)reminder.close();
         invitation.hidden=true;
-        q('#previewResult').textContent=accepted
+        result.textContent=accepted
           ? 'Preview: you chose to receive the launch alert. No email was registered.'
-          : 'Preview: your Monitor application would still be reviewed. No email was registered.';
-        appSuccess.focus();
+          : (isPreview ? 'Preview: your Monitor application would still be reviewed. No email was registered.'
+                       : 'Your Monitor application will still be reviewed as normal.');
+        const href=leaveTo;
+        leaveTo='';
+        if(href&&!stay){location.href=href;return;}
+        appSuccess.focus({preventScroll:true});
       };
-      notify.addEventListener('click',()=>finish(true));
-      decline.addEventListener('click',()=>reminder.showModal());
+
+      q('#previewNotify').addEventListener('click',()=>finish(true));
+      q('#previewDecline').addEventListener('click',()=>ask('Intelligence launch alert'));
       q('#reminderNotify').addEventListener('click',()=>finish(true));
       q('#reminderDecline').addEventListener('click',()=>finish(false));
-      reminder.addEventListener('cancel',e=>{
+      // Escape closes the reminder as "No thanks" and keeps the visitor on this page.
+      reminder.addEventListener('cancel',e=>{e.preventDefault();finish(false,{stay:true});});
+
+      // Leaving without answering (status link, back to website, footer…): remind first, then continue.
+      document.addEventListener('click',e=>{
+        if(answered||appSuccess.hidden||invitation.hidden||e.defaultPrevented)return;
+        if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        const link=e.target.closest('a[href]');
+        if(!link||link.closest('dialog')||link.target==='_blank')return;
+        const url=new URL(link.href,location.href);
+        if(url.origin===location.origin&&url.pathname===location.pathname&&url.hash)return;
         e.preventDefault();
-        finish(false);
-      });
+        ask('Before you go: want the launch alert?',link.href);
+      },true);
     })();
   </script>
 
