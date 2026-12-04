@@ -43,7 +43,7 @@
       <span class="kicker" data-reveal="up">Monitor application</span>
       <h1 data-reveal="up" style="transition-delay:.06s">Apply for <span class="gradient-text">Monitor.</span></h1>
       <p class="lead" data-reveal="up" style="transition-delay:.12s">Tell us about your business and location. We review every application before payment so we can confirm that the location is a sensible fit. When you apply, you receive a personal access code straight away. Once approved, you use it to pay and choose your installation date.</p>
-      <div class="price-note" data-reveal="up" style="transition-delay:.18s"><span class="price-dot" aria-hidden="true"></span><span><strong>€437 per location per quarter, excluding VAT.</strong> Standard installation and initial configuration are included.</span></div>
+      <div class="price-note" data-reveal="up" style="transition-delay:.18s"><span class="price-dot" aria-hidden="true"></span><span><strong>€200 per month for 3 months, or €540 paid upfront</strong> (per location, no VAT added). Standard installation and initial configuration are included.</span></div>
     </section>
 
     <form id="monitorApplication" class="application-card surface-edge" data-reveal="scale" autocomplete="on">
@@ -93,7 +93,7 @@
       </section>
 
       <section class="form-section">
-        <label class="ack"><input id="priceAck" name="priceAck" type="checkbox" required><span>I understand Monitor costs <strong>€437 per location per quarter, excluding VAT</strong> and standard installation and initial configuration are included.</span></label>
+        <label class="ack"><input id="priceAck" name="priceAck" type="checkbox" required><span>I understand Monitor is a 3-month plan that costs <strong>€200 per month (€600 in total) or €540 paid upfront</strong>, per location, and that standard installation and initial configuration are included.</span></label>
         <label class="ack"><input id="privacyAck" name="privacyAck" type="checkbox" required><span>I have read the <a href="privacy-policy.html">Privacy Policy</a> and understand how my application details will be used.</span></label>
         <div class="submission-note" id="submissionNote" role="status" aria-live="polite">Your application will be sent securely to Target Media Analytics for review. See our <a href="privacy-policy.html">Privacy Policy</a> for how we handle your application data.</div>
         <button class="btn btn-primary submit-application" type="submit">Submit Monitor application</button>
@@ -251,7 +251,6 @@
       const payload=Object.fromEntries(fd.entries());
       payload.objectives=objectives;
       payload.plan='Monitor';
-      payload.pricePerQuarter=437;
       payload.installationFee=0;
       payload.requestId=APPLICATION_REQUEST_ID;
       if(phoneField)payload.phone=phoneField.value;  // E.164, e.g. +31612345678 or +32470123456

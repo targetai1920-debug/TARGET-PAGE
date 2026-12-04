@@ -48,23 +48,39 @@
     .account-next span{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;line-height:1.55}
     .account-next small{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--accent-2);margin-bottom:8px}
 
-    .account-pay{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;margin-top:30px;padding:24px;border:1px solid var(--accent-line);border-radius:var(--radius-md);
+    .account-pay{display:grid;gap:18px;margin-top:30px;padding:24px;border:1px solid var(--accent-line);border-radius:var(--radius-md);
       background:radial-gradient(520px circle at 0% 0%,rgba(124,108,240,.22),transparent 62%),rgba(10,10,16,.40);box-shadow:inset 0 1px rgba(255,255,255,.06)}
     .pay-plan{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:800;letter-spacing:-.01em}
     .pay-plan small{font-size:12.5px;font-weight:600;color:var(--muted)}
-    .pay-price{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
-    .pay-price b{font-family:var(--mono);font-size:clamp(38px,5vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1}
-    .pay-price span{color:var(--muted);font-size:13px}
-    .pay-terms{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}
-    .pay-side{display:grid;gap:10px;justify-items:stretch;min-width:220px}
-    .pay-side .btn{white-space:nowrap}
-    .account-fine{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;color:var(--sub);font-size:11.5px;line-height:1.5;text-align:center}
+    .pay-terms{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.6}
+    /* two ways to pay: native radio buttons styled as cards */
+    .pay-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;border:0;min-width:0}
+    .pay-option{position:relative;display:block;cursor:pointer;padding:18px 18px 16px 50px;border:1px solid rgba(200,190,255,.16);border-radius:var(--radius-md);
+      background:rgba(255,255,255,.025);transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+    .pay-option:hover{border-color:rgba(200,190,255,.30)}
+    .pay-option input{position:absolute;left:18px;top:20px;width:20px;height:20px;margin:0;accent-color:var(--accent-2);cursor:pointer}
+    .pay-option:has(input:checked){border-color:var(--accent-line);background:linear-gradient(145deg,rgba(124,108,240,.18),rgba(124,108,240,.04));box-shadow:0 0 0 1px var(--accent-line) inset}
+    .pay-option--upfront:has(input:checked){border-color:rgba(127,227,189,.45);background:linear-gradient(135deg,rgba(25,58,49,.62),rgba(12,22,20,.50));box-shadow:0 0 0 1px rgba(127,227,189,.30) inset}
+    .pay-option--upfront input{accent-color:var(--good)}
+    .pay-option:has(input:focus-visible){outline:2px solid var(--accent-2);outline-offset:3px}
+    .pay-option-name{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+    .pay-option-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:10px 0 6px;color:var(--muted);font-size:13px}
+    .pay-option-price b{font-family:var(--mono);font-size:clamp(30px,4vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1;color:#fff}
+    .pay-option-price s{margin-left:auto;font-family:var(--mono);font-size:14px;color:var(--sub)}
+    .pay-option-note{display:block;color:var(--muted);font-size:12.5px;line-height:1.55}
+    .pay-option--upfront .pay-option-note{color:#c6ecde}
+    .save-badge{padding:4px 10px;border-radius:999px;border:1px solid rgba(127,227,189,.32);background:rgba(127,227,189,.12);color:var(--good);font-size:11.5px;font-weight:700;letter-spacing:0;white-space:nowrap}
+    .pay-side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 18px}
+    .pay-side .btn{white-space:nowrap;min-width:240px}
+    .pay-side .account-fine{text-align:left}
+    .account-fine{display:flex;align-items:center;justify-content:flex-start;gap:7px;margin:0;color:var(--sub);font-size:11.5px;line-height:1.5;text-align:center}
     .account-fine svg{width:13px;height:13px;flex:0 0 auto;color:var(--good)}
     .account-status{min-height:1.6em;margin:16px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
     .account-status:empty{min-height:0;margin:0}
     .account-status.warning{color:#ff9ab0}
     .account-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
     .account-help{color:var(--sub);font-size:12.5px}
+    .account-buttons{display:flex;gap:10px;flex-wrap:wrap}
     .account-help a{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px}
 
     /* plan strip above the metrics */
@@ -79,12 +95,16 @@
     .plan-message.warning{color:#ff9ab0}
     @media(max-width:700px){
       .account-next{grid-template-columns:1fr}
-      .account-pay,.plan-strip{grid-template-columns:1fr}
-      .pay-side{min-width:0}
+      .plan-strip{grid-template-columns:1fr}
+      .pay-options{grid-template-columns:1fr}
+      .pay-side{display:flex;flex-direction:column-reverse;align-items:stretch}
+      .pay-side .account-fine{justify-content:center;text-align:center}
+      .pay-side .btn{min-width:0}
       .account-pay .btn,.plan-actions .btn{width:100%}
       .plan-actions{justify-content:flex-start}
       .account-actions{flex-direction:column-reverse;align-items:stretch;text-align:center}
       .account-actions .btn{width:100%}
+      .account-buttons{flex-direction:column}
     }
 
     .client-app{width:min(1240px,calc(100% - 40px));margin:auto}
@@ -363,19 +383,33 @@
         </ol>
         <div class="account-pay" id="accountPay" hidden>
           <div>
-            <div class="pay-plan">Monitor <small>· <span id="accountMonths">3</span>-month plan</small></div>
-            <div class="pay-price"><b id="accountPrice">€437</b><span>per location</span></div>
+            <div class="pay-plan">Monitor <small>· <span id="accountMonths">3</span>-month plan · per location</small></div>
             <span class="pay-terms" id="accountPlan">Standard installation and initial configuration included.</span>
           </div>
+          <fieldset class="pay-options" id="payOptions">
+            <legend class="sr-only">Choose how to pay</legend>
+            <label class="pay-option" id="monthlyOption">
+              <input type="radio" name="payPlan" value="monthly" />
+              <span class="pay-option-name">Monthly</span>
+              <span class="pay-option-price"><b id="monthlyPrice">€200</b><span>/ month</span></span>
+              <span class="pay-option-note" id="monthlyNote">3 monthly payments · €600 total. Ends after the third payment.</span>
+            </label>
+            <label class="pay-option pay-option--upfront" id="upfrontOption">
+              <input type="radio" name="payPlan" value="upfront" checked />
+              <span class="pay-option-name">Pay upfront <span class="save-badge" id="upfrontSave">Save 10%</span></span>
+              <span class="pay-option-price"><b id="accountPrice">€540</b><span>/ 3 months</span><s id="upfrontCompare"><span class="sr-only">instead of </span>€600</s></span>
+              <span class="pay-option-note" id="upfrontNote">One payment. Same service. Save €60.</span>
+            </label>
+          </fieldset>
           <div class="pay-side">
+            <p class="account-fine" id="accountFine" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure payment by Stripe. We never see your card details. No VAT is added.</p>
             <button class="btn btn-primary" type="button" id="payButton">Pay securely</button>
-            <p class="account-fine" id="accountFine" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure payment by Stripe. We never see your card details.</p>
           </div>
         </div>
         <p class="account-status" id="accountStatus" role="status" aria-live="polite"></p>
         <div class="account-actions">
           <span class="account-help">Questions? <a href="index.html#contact">Contact us</a></span>
-          <button class="btn btn-ghost" type="button" id="accountRefresh">Refresh status</button>
+          <span class="account-buttons"><button class="btn btn-ghost" type="button" id="accountBack" hidden>Back to dashboard</button><button class="btn btn-ghost" type="button" id="accountRefresh">Refresh status</button></span>
         </div>
       </div>
     </section>
@@ -392,7 +426,7 @@
         </div>
         <div class="plan-actions">
           <a class="btn btn-primary" id="planSchedule" href="schedule.html" hidden>Choose installation date</a>
-          <button class="btn" type="button" id="planRenew" hidden>Renew 3 months</button>
+          <button class="btn" type="button" id="planRenew" hidden>Renew Monitor</button>
         </div>
         <p class="plan-message" id="planMessage" role="status" aria-live="polite"></p>
       </section>
@@ -637,7 +671,7 @@
     </section>
   </main>
 
-  <script src="account-client.js?v=1" defer></script>
-  <script src="dashboard.js?v=design-20261204" defer></script>
+  <script src="account-client.js?v=2" defer></script>
+  <script src="dashboard.js?v=pricing-20261204" defer></script>
 </body>
 </html>

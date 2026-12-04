@@ -80,8 +80,12 @@
   }
 
   const euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  function euroAmount(cents) {
+    const value = Number(cents) / 100;
+    return Number.isInteger(value) ? euro.format(value) : new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(value);
+  }
   function price(payment) {
-    return euro.format((payment && payment.amountCents || 43700) / 100);
+    return euroAmount(payment && payment.amountCents || 54000);
   }
 
   // "2027-03-04" → "Thursday 4 March 2027" (a calendar date: no time zone shifts).
@@ -102,6 +106,7 @@
     invalid_email: "Please enter a valid email address.",
     payments_not_configured: "Online payment is being set up. Please try again later or contact us.",
     payment_not_possible: "A payment is not possible for this account right now.",
+    invalid_plan: "Please choose how you want to pay: monthly or upfront.",
     payment_provider_unavailable: "The payment service is not available right now. Please try again in a moment.",
     not_eligible: "Scheduling opens after your payment is confirmed.",
     slot_unavailable: "That time was just taken. Please choose another time.",
@@ -115,5 +120,5 @@
     return MESSAGES[code] || MESSAGES.fallback;
   }
 
-  window.TMAccount = { API, token, setToken, request, normalizeCode, signIn, signOut, account, price, longDate, message };
+  window.TMAccount = { API, token, setToken, request, normalizeCode, signIn, signOut, account, price, euro: euroAmount, longDate, message };
 })();

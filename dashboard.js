@@ -360,6 +360,11 @@
       title: ["We cannot offer Monitor at this location.", ""],
       message: "Thank you for your interest. After reviewing the location, we are unfortunately unable to offer Monitor there at this time. No payment has been requested or charged. If your situation changes, you are welcome to apply again."
     },
+    active: {
+      pill: ["Active", "status-pill--live"],
+      title: ["Renew your ", "Monitor plan."],
+      message: "Choose how to pay for the next 3 months. Your new period starts when the current one ends, so you lose no days."
+    },
     expired: {
       pill: ["Period ended", "status-pill--roadmap"],
       title: ["Your Monitor period has ", "ended."],
@@ -375,6 +380,58 @@
       paid,
       installed: a.installation && a.installation.status === "Installed"
     };
+  }
+
+  // The two ways to pay, as Render reports them (older servers only report the one-payment price).
+  function payOptions(payment) {
+    const list = Array.isArray(payment && payment.options) ? payment.options : [];
+    const upfront = list.find(o => o.id === "upfront") || { id: "upfront", amountCents: payment && payment.amountCents, payments: 1 };
+    const monthly = list.find(o => o.id === "monthly") || null;
+    return { monthly, upfront };
+  }
+
+  function selectedPlan() {
+    const checked = document.querySelector('input[name="payPlan"]:checked');
+    return checked && !byId("monthlyOption").hidden ? checked.value : "upfront";
+  }
+
+  function updatePayButton() {
+    const { monthly, upfront } = payOptions(currentPayment);
+    const renewal = currentAccount && currentAccount.status !== "approved";
+    const button = byId("payButton");
+    if (selectedPlan() === "monthly" && monthly) {
+      button.textContent = (renewal ? "Renew monthly · " : "Pay first month · ") + account.euro(monthly.amountCents);
+    } else {
+      button.textContent = (renewal ? "Renew · " : "Pay ") + account.euro(upfront.amountCents) + (renewal ? " upfront" : " securely");
+    }
+  }
+
+  let currentPayment = null;
+  function renderPayOptions(payment) {
+    currentPayment = payment;
+    const { monthly, upfront } = payOptions(payment);
+    byId("accountPrice").textContent = account.euro(upfront.amountCents);
+    byId("monthlyOption").hidden = !monthly;
+    const compare = byId("upfrontCompare");
+    const saveBadge = byId("upfrontSave");
+    if (monthly) {
+      const months = monthly.payments || payment.months || 3;
+      const total = monthly.totalCents || monthly.amountCents * months;
+      const saving = total - upfront.amountCents;
+      byId("monthlyPrice").textContent = account.euro(monthly.amountCents);
+      byId("monthlyNote").textContent = `${months} monthly payments · ${account.euro(total)} total. Ends after the last payment.`;
+      compare.hidden = !(saving > 0);
+      compare.lastChild.textContent = account.euro(total);
+      saveBadge.hidden = !(saving > 0);
+      saveBadge.textContent = "Save " + Math.round(saving / total * 100) + "%";
+      byId("upfrontNote").textContent = saving > 0 ? `One payment. Same service. Save ${account.euro(saving)}.` : "One payment for the whole period.";
+    } else {
+      compare.hidden = true;
+      saveBadge.hidden = true;
+      byId("upfrontNote").textContent = "One payment for the whole period.";
+      document.querySelector('input[name="payPlan"][value="upfront"]').checked = true;
+    }
+    updatePayButton();
   }
 
   function showAccountView(a, statusText, warning) {
@@ -413,15 +470,15 @@
     const canPay = payment.possible === true;
     byId("accountPay").hidden = !canPay;
     byId("accountFine").hidden = !canPay || !payment.available;
+    byId("accountBack").hidden = a.status !== "active";
     if (canPay) {
-      byId("accountPrice").textContent = account.price(payment);
+      renderPayOptions(payment);
       byId("accountMonths").textContent = String(payment.months || 3);
       byId("accountPlan").textContent = a.status === "approved"
-        ? "Standard installation and initial configuration included."
+        ? "Standard installation and initial configuration included. Choose how you want to pay."
         : "Keeps your Monitor service and dashboard active for another " + (payment.months || 3) + " months.";
-      const button = byId("payButton");
-      button.textContent = a.status === "approved" ? "Pay securely" : "Renew 3 months";
-      button.disabled = !payment.available;
+      byId("payButton").disabled = !payment.available;
+      document.querySelectorAll('input[name="payPlan"]').forEach(input => { input.disabled = !payment.available; });
       if (!payment.available && !statusText) statusText = "Online payment is being set up. Please check back soon or contact us.";
     }
     const status = byId("accountStatus");
@@ -442,7 +499,7 @@
     const renew = byId("planRenew");
     renew.hidden = !(a.payment && a.payment.possible);
     renew.disabled = !(a.payment && a.payment.available);
-    renew.textContent = "Renew 3 months · " + account.price(a.payment);
+    renew.textContent = "Renew Monitor";
     const line = byId("planMessage");
     line.textContent = message || (a.renewalOpen ? `Your period ends on ${account.longDate(a.paidUntil)}. Renew to keep your dashboard active.` : "");
     line.classList.toggle("warning", Boolean(warning));
@@ -490,15 +547,18 @@
 
   async function startCheckout(button) {
     const label = button.textContent;
+    const radios = document.querySelectorAll('input[name="payPlan"]');
+    radios.forEach(input => { input.disabled = true; });
     button.disabled = true;
     button.textContent = "Opening secure payment…";
     try {
-      const { data } = await account.request("/api/account/checkout", { method: "POST", body: {} });
+      const { data } = await account.request("/api/account/checkout", { method: "POST", body: { plan: selectedPlan() } });
       if (!/^https:\/\/checkout\.stripe\.com\//.test(String(data.url || ""))) throw Object.assign(new Error("bad_url"), { code: "fallback" });
       location.assign(data.url);
     } catch (err) {
       button.disabled = false;
       button.textContent = label;
+      radios.forEach(input => { input.disabled = false; });
       if (err.status === 401) return showSignIn(account.message(err));
       if (err.code === "payment_not_possible") return refreshAccount(account.message(err), true);
       const target = clientApp.hidden ? byId("accountStatus") : byId("planMessage");
@@ -512,7 +572,7 @@
     showAccountView(currentAccount || { status: "approved", payment: {} }, "Confirming your payment…");
     byId("accountPay").hidden = true;
     byId("accountFine").hidden = true;
-    byId("accountPill").textContent = "Payment";
+    byId("accountPillText").textContent = "Payment";
     byId("accountTitle").textContent = "Confirming your payment…";
     byId("accountMessage").textContent = "This takes a few seconds. Please keep this page open.";
     try {
@@ -603,7 +663,14 @@
   });
 
   byId("payButton").addEventListener("click", event => startCheckout(event.currentTarget));
-  byId("planRenew").addEventListener("click", event => startCheckout(event.currentTarget));
+  byId("planRenew").addEventListener("click", () => {
+    if (!currentAccount) return;
+    showAccountView(currentAccount);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    byId("accountTitle").focus({ preventScroll: true });
+  });
+  byId("accountBack").addEventListener("click", () => { if (currentAccount) route(currentAccount); });
+  document.querySelectorAll('input[name="payPlan"]').forEach(input => input.addEventListener("change", updatePayButton));
   byId("accountRefresh").addEventListener("click", () => {
     byId("accountStatus").textContent = "Checking…";
     byId("accountStatus").classList.remove("warning");

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0a0a0d" />
-  <meta name="description" content="Target Media Analytics provides aggregated storefront traffic and attention analytics for business operators, with transparent quarterly pricing and close human support." />
+  <meta name="description" content="Target Media Analytics provides aggregated storefront traffic and attention analytics for business operators, with transparent pricing and close human support." />
   <title>Target Media Analytics — Physical storefront analytics</title>
   <link rel="stylesheet" href="home-styles.css?v=2" />
   <link rel="stylesheet" href="hardware-explode.css?v=3" />
@@ -110,26 +110,41 @@
     .friend-line b{font-size:14px}
     .friend-line span{color:var(--muted);font-size:13px}
 
-    /* pricing */
-    .pricing-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
-    .pricing-note{max-width:420px;color:var(--muted);font-size:13px;line-height:1.7}
-    .monitor-panel{margin-top:44px;border:1px solid var(--accent-line);border-radius:var(--radius-lg);background:linear-gradient(160deg,var(--accent-soft),transparent 55%),var(--surface);padding:34px;display:grid;grid-template-columns:.95fr 1.05fr;gap:44px}
-    .monitor-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+    /* pricing — one Monitor plan, two ways to pay */
+    .pricing-intro{max-width:780px;margin:0 auto;text-align:center}
+    .pricing-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+    .pricing-kicker i{font-style:normal;color:var(--accent-2)}
+    .pricing-intro .plain-title{margin:16px auto 0;max-width:none}
+    .pricing-intro p{margin:16px auto 0;color:var(--muted);font-size:clamp(15px,1.5vw,17px);line-height:1.6}
+    .monitor-panel{max-width:780px;margin:44px auto 0;border:1px solid var(--accent-line);border-radius:24px;padding:clamp(24px,4.2vw,42px)}
+    .plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .plan-label{margin:0;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#d9d6ff}
     .plan-name{font-size:24px;font-weight:800;letter-spacing:-.02em}
-    .plan-period{font-size:14px;font-weight:600;color:var(--muted)}
     .plan-sub{color:var(--muted);font-size:13px;margin-top:10px;max-width:400px;line-height:1.6}
-    .price{font-family:var(--mono);font-size:46px;font-weight:600;letter-spacing:-.02em;margin:26px 0 2px;white-space:nowrap}
-    .price sup{font-size:17px;vertical-align:top;margin-right:2px;font-weight:600}
-    .price span{font-size:12px;color:var(--sub);font-weight:500;letter-spacing:0;font-family:var(--sans)}
-    /* term + total, deliberately sized and placed right under the price — not a microscopic footnote */
-    .price-terms{font-size:13.5px;color:#d9d6ff;margin:0 0 12px;line-height:1.55;max-width:360px}
-    .price-terms strong{color:#fff;font-weight:700}
-    .setup{color:var(--sub);font-size:11.5px;margin-bottom:18px}
-    .plan-tagline{font-size:13px;color:#f0eeff;line-height:1.55;padding:14px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--accent-soft);margin-bottom:22px}
-    .monitor-panel .btn{width:100%;margin-top:4px}
-    .features{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:11px}
-    .features li{font-size:12.5px;color:#dcdce4;display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
-    .check{width:16px;height:16px;border-radius:50%;background:rgba(127,227,189,.08);border:1px solid rgba(127,227,189,.28);display:grid;place-items:center;color:var(--good);font-size:9px;font-style:normal;margin-top:1px}
+    .price-main{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:22px 0 10px}
+    .price-main b{font-family:var(--mono);font-size:clamp(58px,8.4vw,88px);font-weight:600;letter-spacing:-.045em;line-height:.95;color:#fff;white-space:nowrap}
+    .price-main sup,.upfront-price sup{font-size:.4em;vertical-align:top;position:relative;top:.16em;margin-right:3px;font-weight:600}
+    .price-main span{color:var(--muted);font-size:17px}
+    .price-commit{margin:0;color:#d9d6ff;font-size:15px;line-height:1.6}
+    .price-commit strong{color:#fff;font-weight:700}
+    .price-rule{border:0;border-top:1px solid rgba(200,190,255,.15);margin:28px 0}
+    .features{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+    .features li{font-size:15px;color:#ecebf5;display:grid;grid-template-columns:22px 1fr;gap:11px;align-items:center;line-height:1.4}
+    .check{width:22px;height:22px;border-radius:50%;background:rgba(127,227,189,.08);border:1.5px solid rgba(127,227,189,.5);display:grid;place-items:center;color:var(--good);font-size:11px;font-style:normal;font-weight:800}
+    .upfront{margin-top:30px;padding:20px 22px;border-radius:var(--radius-md);border:1px solid rgba(127,227,189,.24);
+      background:radial-gradient(420px circle at 100% 0%,rgba(127,227,189,.12),transparent 60%),linear-gradient(135deg,rgba(25,58,49,.55),rgba(12,22,20,.55));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+    .upfront-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .upfront-head b{font-size:16px;letter-spacing:-.01em}
+    .save-badge{padding:5px 12px;border-radius:999px;border:1px solid rgba(127,227,189,.32);background:rgba(127,227,189,.12);color:var(--good);font-size:13px;font-weight:700;white-space:nowrap}
+    .upfront-price{display:flex;align-items:baseline;gap:4px 10px;margin:12px 0 8px;flex-wrap:wrap}
+    .upfront-price b{font-family:var(--mono);font-size:clamp(40px,5.4vw,54px);font-weight:600;letter-spacing:-.035em;line-height:1;color:#fff}
+    .upfront-price span{color:var(--muted);font-size:15px}
+    .upfront-price s{margin-left:auto;color:var(--sub);font-family:var(--mono);font-size:18px;text-decoration-thickness:1.5px}
+    .upfront p{margin:0;color:#c6ecde;font-size:14.5px;line-height:1.55}
+    .monitor-panel .btn{width:100%;margin-top:22px;min-height:56px;font-size:16px}
+    .price-foot{margin:18px 0 0;text-align:center;color:var(--muted);font-size:14.5px}
+    .price-fine{margin:6px 0 0;text-align:center;color:var(--sub);font-size:12px;line-height:1.6}
+    .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .roadmap-strip{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
     .roadmap-item{border:1px solid var(--line);border-radius:var(--radius-md);padding:20px;background:rgba(255,255,255,.015)}
     .roadmap-item .status-pill{margin-bottom:14px}
@@ -202,12 +217,9 @@
     @media(max-width:980px){
       .hero-grid,.split{grid-template-columns:1fr;gap:40px}
       .metrics-grid{grid-template-columns:1fr}
-      .monitor-panel{grid-template-columns:1fr}
       .roadmap-strip{grid-template-columns:1fr}
       .approved-card{grid-template-columns:1fr}
       .privacy-banner{grid-template-columns:1fr}
-      .pricing-head{display:block}
-      .pricing-note{margin-top:16px}
       .footer-grid{grid-template-columns:1fr;text-align:left}
       .footer-links{justify-content:flex-start}
       .legal-status{text-align:left;max-width:none}
@@ -229,9 +241,10 @@
       .features{grid-template-columns:1fr}
       .privacy-points{grid-template-columns:1fr}
       .funnel-chart{padding-left:38px}
-      .price{font-size:38px}
+      .upfront-price s{margin-left:0}
       .approval-input-row{grid-template-columns:1fr}
-      .monitor-panel{padding:24px}
+      .monitor-panel{padding:24px 20px}
+      .upfront{padding:18px}
     }
   
 
@@ -587,36 +600,41 @@
     <section class="section" id="approach"><div class="container">
       <h2 class="plain-title" data-reveal="up">Transparent by design. Close by choice.</h2>
       <p class="section-lead" data-reveal="up" style="transition-delay:.06s">We do not promise perfect data. We promise useful measurement, clear limitations, transparent pricing and a close working relationship.</p>
-      <div class="trust-wrap surface-edge" data-reveal="up" style="transition-delay:.1s"><div class="trust-top"><h3>Know what you are buying — and what the data cannot prove.</h3><p>Pricing is visible upfront, standard Monitor installation and initial configuration are included, sample interface numbers are labelled, and recommendations are shown as decision support — not guarantees.</p></div><div class="trust-grid"><div class="trust-card"><div class="trust-icon">✓</div><h4>Clear economics</h4><p>Monitor is a 3-month plan: €437 per location per quarter, excluding VAT. Standard installation and initial configuration are included — there is no separate installation fee.</p></div><div class="trust-card"><div class="trust-icon">↔</div><h4>No black box</h4><p>We explain our assumptions and limitations, instead of presenting estimates as if they were certain.</p></div><div class="trust-card"><div class="trust-icon">●</div><h4>Human support</h4><p>Direct, human communication with people who understand your location.</p></div></div><div class="friend-line"><b>Client on paper. Partner in practice.</b><span>We will not oversell certainty. If the data is weak or unclear, we will say so.</span></div></div>
+      <div class="trust-wrap surface-edge" data-reveal="up" style="transition-delay:.1s"><div class="trust-top"><h3>Know what you are buying — and what the data cannot prove.</h3><p>Pricing is visible upfront, standard Monitor installation and initial configuration are included, sample interface numbers are labelled, and recommendations are shown as decision support — not guarantees.</p></div><div class="trust-grid"><div class="trust-card"><div class="trust-icon">✓</div><h4>Clear economics</h4><p>Monitor is a 3-month plan per location: €200 per month (€600 in total), or €540 when you pay the 3 months upfront. No VAT is added. Standard installation and initial configuration are included — there is no separate installation fee.</p></div><div class="trust-card"><div class="trust-icon">↔</div><h4>No black box</h4><p>We explain our assumptions and limitations, instead of presenting estimates as if they were certain.</p></div><div class="trust-card"><div class="trust-icon">●</div><h4>Human support</h4><p>Direct, human communication with people who understand your location.</p></div></div><div class="friend-line"><b>Client on paper. Partner in practice.</b><span>We will not oversell certainty. If the data is weak or unclear, we will say so.</span></div></div>
     </div></section>
 
     <section class="section" id="pricing"><div class="container">
-      <div class="pricing-head">
-        <div data-reveal="up"><span class="status-pill status-pill--available">Available now</span><h2 class="plain-title" style="margin-top:16px">One plan. Do it properly first.</h2></div>
-        <div class="pricing-note" data-reveal="up" style="transition-delay:.06s">Monitor is one 3-month plan. <strong>Standard installation and initial configuration are included.</strong></div>
+      <div class="pricing-intro" data-reveal="up">
+        <span class="pricing-kicker">Target Media <i aria-hidden="true">/</i> Monitor</span>
+        <h2 class="plain-title">Turn foot traffic into <span class="gradient-text">business intelligence.</span></h2>
+        <p>Understand how people interact with your business.</p>
       </div>
 
-      <div class="monitor-panel spotlight surface-edge" data-spotlight data-reveal="scale">
-        <div>
-          <div class="monitor-head"><span class="status-pill status-pill--available">Available now</span></div>
-          <div class="plan-name">Monitor <span class="plan-period">· 3-month plan</span></div>
-          <div class="plan-sub">See your storefront traffic, attention and stop rate every day.</div>
-          <div class="price"><sup>€</sup>437<span> / quarter</span></div>
-          <div class="price-terms">Per location · excluding VAT</div>
-          <div class="setup">Per location · installation &amp; initial configuration included</div>
-          <div class="plan-tagline">Understand what is happening in front of your business.</div>
-          <a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor</a>
+      <article class="monitor-panel spotlight surface-edge" data-spotlight data-reveal="scale" aria-labelledby="monitorPlanTitle">
+        <div class="plan-top">
+          <h3 class="plan-label" id="monitorPlanTitle">Monitor</h3>
+          <span class="status-pill status-pill--available">Available now</span>
         </div>
+        <div class="price-main"><b><sup>€</sup>200</b><span>/ month</span></div>
+        <p class="price-commit">3-month commitment · <strong>€600 total</strong> · per location</p>
+        <hr class="price-rule" />
         <ul class="features">
-          <li><i class="check">✓</i><span>Passer-by count, look rate and stop rate</span></li>
-          <li><i class="check">✓</i><span>Hourly, daily and weekly trends</span></li>
-          <li><i class="check">✓</i><span>Historical and strong/weak-hour comparison</span></li>
-          <li><i class="check">✓</i><span>Quarterly performance summary</span></li>
-          <li><i class="check">✓</i><span>Aggregated counts, rates and trends</span></li>
-          <li><i class="check">✓</i><span>Dashboard access</span></li>
-          <li><i class="check">✓</i><span>Basic support</span></li>
+          <li><i class="check" aria-hidden="true">✓</i><span>Foot traffic analytics</span></li>
+          <li><i class="check" aria-hidden="true">✓</i><span>Audience attention measurement</span></li>
+          <li><i class="check" aria-hidden="true">✓</i><span>AI-powered analytics</span></li>
+          <li><i class="check" aria-hidden="true">✓</i><span>Business performance insights</span></li>
+          <li><i class="check" aria-hidden="true">✓</i><span>Installation &amp; setup included</span></li>
+          <li><i class="check" aria-hidden="true">✓</i><span>Dashboard &amp; human support</span></li>
         </ul>
-      </div>
+        <div class="upfront">
+          <div class="upfront-head"><b>Pay upfront</b><span class="save-badge">Save 10%</span></div>
+          <div class="upfront-price"><b><sup>€</sup>540</b><span>/ 3 months</span><s><span class="sr-only">instead of </span>€600</s></div>
+          <p>One payment. Same service. Save €60.</p>
+        </div>
+        <a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor <span aria-hidden="true">→</span></a>
+        <p class="price-foot">Two payment options. One powerful analytics solution.</p>
+        <p class="price-fine">Prices per location. No VAT is added. You only pay once we have approved your location.</p>
+      </article>
 
       <div class="roadmap-strip" data-reveal="up">
         <article class="roadmap-item disabled-plan" aria-disabled="true">
@@ -649,9 +667,9 @@
       </div>
     </div></section>
 
-    <section class="section" id="faq"><div class="container"><div class="privacy-banner surface-edge" data-reveal="up"><div><h2 class="plain-title" style="font-size:clamp(28px,3.4vw,42px)">Less tracking on the website. More clarity in the product.</h2><p class="section-lead" style="font-size:14.5px">This site loads no analytics scripts, ad pixels, external fonts or third-party embeds, and sets no cookies of its own. Applications go through our review workflow; installation scheduling stays locked until you are approved and have paid.</p></div><div class="privacy-points"><div class="privacy-point"><b>No website analytics</b><span>No Google Analytics, Meta Pixel or equivalent tracking is loaded by this codebase.</span></div><div class="privacy-point"><b>No third-party embeds</b><span>No YouTube, maps, chat widgets, external font files or review widgets load automatically.</span></div><div class="privacy-point"><b>Data minimisation</b><span>The initial application asks only for business contact, location and technical-fit information. Installation date and time are chosen only after approval and payment.</span></div><div class="privacy-point"><b>Legal pages</b><span>Privacy, cookies, terms, refunds and accessibility are linked in the footer.</span></div></div></div><div class="faq"><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What can I buy right now?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Monitor only: one 3-month plan, priced at €437 per location per quarter, excluding VAT, with standard installation and initial configuration included. Intelligence and Growth Partner are roadmap products and are not available for purchase yet.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Are the dashboard figures real customer results?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>No. The dashboard figures and charts shown here are illustrative examples, not customer results. Real results depend on your location, setup and measurement quality.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Does “aggregated” mean cameras are automatically outside the GDPR?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>No. Image processing can be personal-data processing before an aggregated output is produced. Each deployment needs a documented privacy assessment, lawful basis, minimisation, signage and appropriate retention; a DPIA may be required in higher-risk monitoring scenarios.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Does this website use tracking cookies?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>The current site code sets no cookies and loads no analytics or advertising trackers. If optional tracking is added later, it must not load before any legally required consent is obtained.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Why can’t I buy Intelligence yet?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Because area comparisons only become meaningful once we have enough stores and history in the network. We would rather wait than sell something we cannot support properly yet.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What do you mean by a close relationship?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Direct communication and honest conversations about what the data can and cannot tell you. We aim to work like a partner, not a ticket queue.</p></div></div></div></div></div></section>
+    <section class="section" id="faq"><div class="container"><div class="privacy-banner surface-edge" data-reveal="up"><div><h2 class="plain-title" style="font-size:clamp(28px,3.4vw,42px)">Less tracking on the website. More clarity in the product.</h2><p class="section-lead" style="font-size:14.5px">This site loads no analytics scripts, ad pixels, external fonts or third-party embeds, and sets no cookies of its own. Applications go through our review workflow; installation scheduling stays locked until you are approved and have paid.</p></div><div class="privacy-points"><div class="privacy-point"><b>No website analytics</b><span>No Google Analytics, Meta Pixel or equivalent tracking is loaded by this codebase.</span></div><div class="privacy-point"><b>No third-party embeds</b><span>No YouTube, maps, chat widgets, external font files or review widgets load automatically.</span></div><div class="privacy-point"><b>Data minimisation</b><span>The initial application asks only for business contact, location and technical-fit information. Installation date and time are chosen only after approval and payment.</span></div><div class="privacy-point"><b>Legal pages</b><span>Privacy, cookies, terms, refunds and accessibility are linked in the footer.</span></div></div></div><div class="faq"><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What can I buy right now?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Monitor only: one 3-month plan per location. Pay €200 per month (€600 in total) or €540 upfront for the 3 months, and save €60. No VAT is added, and standard installation and initial configuration are included. Intelligence and Growth Partner are roadmap products and are not available for purchase yet.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Are the dashboard figures real customer results?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>No. The dashboard figures and charts shown here are illustrative examples, not customer results. Real results depend on your location, setup and measurement quality.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Does “aggregated” mean cameras are automatically outside the GDPR?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>No. Image processing can be personal-data processing before an aggregated output is produced. Each deployment needs a documented privacy assessment, lawful basis, minimisation, signage and appropriate retention; a DPIA may be required in higher-risk monitoring scenarios.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Does this website use tracking cookies?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>The current site code sets no cookies and loads no analytics or advertising trackers. If optional tracking is added later, it must not load before any legally required consent is obtained.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Why can’t I buy Intelligence yet?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Because area comparisons only become meaningful once we have enough stores and history in the network. We would rather wait than sell something we cannot support properly yet.</p></div></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What do you mean by a close relationship?</span><span class="faq-plus" aria-hidden="true">+</span></button><div class="faq-a"><div class="faq-a-inner"><p>Direct communication and honest conversations about what the data can and cannot tell you. We aim to work like a partner, not a ticket queue.</p></div></div></div></div></div></section>
 
-    <section class="section"><div class="container"><div class="final-card surface-edge" data-reveal="scale"><div><h2>Start with Monitor. <span class="gradient-text">Earn the next layer later.</span></h2><p>Apply first, let us check the location, then pay only after approval. Standard installation is included in the 3-month Monitor plan — €437 per location per quarter, excluding VAT.</p><div class="hero-actions"><a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor</a><a class="btn" href="#approved">Already approved?</a></div></div></div></div></section>
+    <section class="section"><div class="container"><div class="final-card surface-edge" data-reveal="scale"><div><h2>Start with Monitor. <span class="gradient-text">Earn the next layer later.</span></h2><p>Apply first, let us check the location, then pay only after approval. Standard installation is included in the 3-month Monitor plan — €200 per month, or €540 when you pay upfront.</p><div class="hero-actions"><a class="btn btn-primary" href="apply.html" data-magnetic>Apply for Monitor</a><a class="btn" href="#approved">Already approved?</a></div></div></div></div></section>
     <section class="container" id="contact" aria-labelledby="contact-title">
       <div class="contact-card">
         <div>
@@ -676,7 +694,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="account-client.js?v=1"></script>
+  <script src="account-client.js?v=2"></script>
   <script>
     const q=(s,r=document)=>r.querySelector(s);
     const qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
